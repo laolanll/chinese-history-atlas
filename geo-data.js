@@ -230,7 +230,8 @@
       seen[key] = 1;
       var c = CITY[key]; if (!c) return;
       var g = toGCJ02(c[0], c[1]);
-      out.push({ label: name, key: key, lat: g[0], lng: g[1], approx: !!approx });
+      var disp = (key === "中国台湾" || key === "中国香港" || key === "中国澳门") ? key : name;
+      out.push({ label: disp, key: key, lat: g[0], lng: g[1], approx: !!approx });
     }
     parts.forEach(function (p) {
       var raw = p.replace(/^(今|即|故|古|旧|在|于|至|往)/, "").trim();
