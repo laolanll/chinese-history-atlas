@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文脉藏阁 · 文史数字资源星图</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="resources.css">
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand" id="back-home" title="返回华夏史脉">
+    <div class="seal">藏</div>
+    <div class="brand-text">
+      <h1>文脉藏阁</h1>
+      <p>DIGITAL ARCHIVES · 文史数字资源星图</p>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input id="res-search" type="text" placeholder="检索典籍、数据库、工具、关键词…" autocomplete="off">
+    <kbd>/</kbd>
+    <div id="res-search-results" class="search-results hidden"></div>
+  </div>
+
+  <div class="topbar-right">
+    <a class="icon-btn" href="index.html" title="返回华夏史脉">⌂</a>
+    <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
+    <div class="stat-strip">
+      <div class="stat"><b id="rs-count">38</b><span>典藏</span></div>
+      <div class="stat"><b>6</b><span>星团</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs res-tabs" role="tablist">
+  <button class="tab active" data-mode="map"><span class="tab-ico">✧</span> 典籍星图</button>
+  <button class="tab" data-mode="list"><span class="tab-ico">◫</span> 书目检览</button>
+  <div class="tabs-spacer"></div>
+  <div class="tabs-hint">滚轮缩放 · 拖拽平移 · 点星点看详情 · <kbd>Tab</kbd> 切换视图 · <kbd>/</kbd> 检索</div>
+</nav>
+
+<main class="res-main">
+  <!-- ============ 典籍星图 ============ -->
+  <section id="mode-map" class="res-mode">
+    <div class="res-hero">
+      <div class="res-hero-left">
+        <div class="res-kicker">THE ARCHIVE CONSTELLATION · 2026-12 核验</div>
+        <h2>文脉藏阁<span> · 一图尽收文史要津</span></h2>
+        <p>六座星团、<b id="rs-hero-count">39</b> 处典藏，按「读原典 → 训字句 → 考舆图 → 查论文 → 验文物 → 建书房」的治学次序环列。点星点展开推荐理由与直达入口，或点亮一条治学路线，让星图替你带路。</p>
+      </div>
+      <div class="res-hero-actions">
+        <button class="btn-gold" id="btn-random">✦ 随机漫游</button>
+        <button class="btn-ghost" id="btn-reset-map">回到全览</button>
+      </div>
+    </div>
+
+    <div class="res-route-bar" id="res-route-bar"></div>
+
+    <div class="res-map-shell panel" id="res-map-shell">
+      <div class="res-map-head">
+        <div class="res-map-title">治学星图 <small id="res-map-sub">中心为「华夏史脉」本体 · 六种光色分列六类资源</small></div>
+        <div class="res-map-ctrl">
+          <button class="ht-btn" data-act="out" title="缩小">−</button>
+          <span class="ht-scale" id="res-scale">星图全览</span>
+          <button class="ht-btn" data-act="in" title="放大">＋</button>
+          <button class="ht-btn wide" data-act="reset" title="复位">复位</button>
+        </div>
+      </div>
+      <div class="res-stage" id="res-stage">
+        <svg id="res-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+        <div id="res-nodes" class="res-nodes"></div>
+        <div class="res-tip hidden" id="res-tip"></div>
+      </div>
+      <div class="res-legend" id="res-legend"></div>
+    </div>
+
+    <div class="res-route-detail hidden" id="res-route-detail"></div>
+  </section>
+
+  <!-- ============ 书目检览 ============ -->
+  <section id="mode-list" class="res-mode hidden">
+    <div class="res-list-toolbar panel">
+      <div class="tool-group"><span class="tool-label">分类</span><div class="chips" id="res-cat-chips"></div></div>
+      <div class="tool-group"><span class="tool-label">筛选</span>
+        <button class="mini-btn" id="btn-free">仅看免费</button>
+        <button class="mini-btn" id="btn-fav">★ 我的收藏</button>
+        <button class="mini-btn" id="btn-tier3">镇阁之宝</button>
+      </div>
+      <div class="tool-group"><span class="tool-label">结果</span><b id="res-list-count" class="res-count-badge">38</b></div>
+    </div>
+    <div id="res-category-intro" class="res-category-intro"></div>
+    <div id="res-grid" class="res-grid"></div>
+  </section>
+
+  <div class="bottom-caption">仅收录外链聚合，不托管文件本体 · 链接于 2026-12 人工核验 · 收藏与筛选保存在本机浏览器</div>
+</main>
+
+<!-- 详情抽屉 -->
+<div id="res-drawer" class="drawer hidden">
+  <div class="drawer-mask" data-close></div>
+  <aside class="drawer-panel res-drawer-panel">
+    <button class="drawer-close" data-close>×</button>
+    <div id="res-drawer-content"></div>
+  </aside>
+</div>
+
+<footer class="footer">
+  文脉藏阁 · 华夏史脉姊妹页　|　维护数据只需编辑 resources.js，离线 file:// 可直接打开
+</footer>
+
+<script src="resources.js"></script>
+<script src="resources-app.js"></script>
+</body>
+</html>
