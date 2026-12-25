@@ -5,7 +5,11 @@
   if (!D) return;
 
   var byId = function (id) { return document.getElementById(id); };
-  var W = 1280, H = 900, CX = 640, CY = 450, R = 285;
+  var W = 1300, H = 720, CX = 650, CY = 360;
+  var CLUSTERS = [
+    { x: 175, y: 185 }, { x: 650, y: 165 }, { x: 1125, y: 185 },
+    { x: 175, y: 535 }, { x: 650, y: 555 }, { x: 1125, y: 535 }
+  ];
   var FAV_KEY = "history-res-favs";
   var catById = {}, itemById = {};
   D.categories.forEach(function (c) { catById[c.id] = c; });
@@ -98,17 +102,13 @@
   var pos = {};
   (function layout() {
     D.categories.forEach(function (cat, ci) {
-      var theta = (-90 + ci * 60) * Math.PI / 180;
-      var clx = CX + Math.cos(theta) * R;
-      var cly = CY + Math.sin(theta) * R;
+      var clx = CLUSTERS[ci].x, cly = CLUSTERS[ci].y;
       cat._x = clx; cat._y = cly;
       var list = D.items.filter(function (it) { return it.cat === cat.id; });
       var n = list.length;
-      var span = Math.PI * 1.35;
-      var start = theta - span / 2;
       list.forEach(function (it, i) {
-        var a = n === 1 ? theta : start + span * (i / (n - 1));
-        var rad = 82 + ((i * 37 + ci * 19) % 3) * 16;
+        var a = (-90 + i * 360 / n) * Math.PI / 180 + (ci % 2 ? .16 : -.10);
+        var rad = 82 + ((i * 37 + ci * 19) % 3) * 13;
         pos[it.id] = { x: clx + Math.cos(a) * rad, y: cly + Math.sin(a) * rad, cat: cat.id };
       });
     });
@@ -138,9 +138,11 @@
 
     // SVG 连线层
     var s = '<g id="res-svg-inner">';
-    [110, 200, 300, 395].forEach(function (r) {
-      s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 7" opacity=".6"/>';
+    [105, 205, 305].forEach(function (r) {
+      s += '<circle cx="' + CX + '" cy="' + CY + '" r="' + r + '" fill="none" stroke="var(--border)" stroke-width="1" stroke-dasharray="3 7" opacity=".55"/>';
     });
+    var hull = CLUSTERS.map(function (c, i) { return (i ? "L" : "M") + c.x + " " + c.y; }).join(" ") + " Z";
+    s += '<path d="' + hull + '" fill="none" stroke="var(--border-strong)" stroke-width="1" opacity=".28" stroke-dasharray="5 9"/>';
     D.categories.forEach(function (c) {
       s += '<line x1="' + CX + '" y1="' + CY + '" x2="' + c._x + '" y2="' + c._y + '" stroke="' + c.color + '" stroke-width="1" opacity=".22"/>';
       D.items.filter(function (it) { return it.cat === c.id; }).forEach(function (it) {
