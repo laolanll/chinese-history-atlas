@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>史脉织机 · 经纬因果推演</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="resources.css">
+<link rel="stylesheet" href="causality.css">
+<script src="data.js"></script>
+<script src="eras.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand" id="back-home" title="返回华夏史脉">
+    <div class="seal">织</div>
+    <div class="brand-text">
+      <h1>史脉织机</h1>
+      <p>CAUSAL LOOM · 经纬因果推演</p>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input id="cs-search" type="text" placeholder="检索史事、人物、成语、地点…" autocomplete="off">
+    <kbd>/</kbd>
+    <div id="cs-search-results" class="search-results hidden"></div>
+  </div>
+
+  <div class="topbar-right">
+    <a class="icon-btn" href="index.html" title="返回华夏史脉">⌂</a>
+    <a class="icon-btn" href="resources.html" title="前往文脉藏阁">✦</a>
+    <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
+    <div class="stat-strip">
+      <div class="stat"><b id="cs-count">717</b><span>史事</span></div>
+      <div class="stat"><b id="cs-edge-count">565</b><span>因果</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs res-tabs" role="tablist">
+  <button class="tab active" data-mode="map"><span class="tab-ico">⟡</span> 经纬织网</button>
+  <button class="tab" data-mode="hub"><span class="tab-ico">◈</span> 枢纽榜</button>
+  <div class="tabs-spacer"></div>
+  <div class="tabs-hint">滚轮缩放 · 拖拽平移 · 点节点推演因果 · <kbd>Tab</kbd> 切换 · <kbd>/</kbd> 检索</div>
+</nav>
+
+<main class="res-main">
+  <!-- ============ 经纬织网 ============ -->
+  <section id="mode-map" class="res-mode">
+    <div class="res-hero">
+      <div class="res-hero-left">
+        <div class="res-kicker">THE CAUSAL LOOM · 经为纪年，纬为因果</div>
+        <h2>史脉织机<span> · 一件事如何撬动另一件事</span></h2>
+        <p>时间轴告诉你「先后」，这张网告诉你「缘由」。以公元纪年为经、<b id="cs-hero-edges">565</b> 条因果为纬，把 <b id="cs-hero-events">717</b> 件史事织成命运之网。点任一节点，向前溯源、向后推演，或做一次「历史假如」。</p>
+      </div>
+      <div class="res-hero-actions">
+        <button class="btn-gold" id="btn-longest">✦ 最长因果链</button>
+        <button class="btn-ghost" id="btn-reset-map">回到全览</button>
+      </div>
+    </div>
+
+    <div class="cs-route-bar" id="cs-route-bar"></div>
+
+    <div class="cs-mode-bar panel">
+      <div class="cs-mode-group">
+        <span class="tool-label">推演方向</span>
+        <button class="mini-btn active" data-causal="ripple">◎ 涟漪（双向）</button>
+        <button class="mini-btn" data-causal="back">↶ 溯源（追前因）</button>
+        <button class="mini-btn" data-causal="forward">↷ 推演（看后果）</button>
+        <button class="mini-btn" data-causal="all">⋯ 全览</button>
+      </div>
+      <div class="cs-mode-group">
+        <span class="tool-label">层数</span>
+        <button class="mini-btn" data-depth="1">1 度</button>
+        <button class="mini-btn active" data-depth="2">2 度</button>
+        <button class="mini-btn" data-depth="3">3 度</button>
+        <button class="mini-btn" data-depth="99">全链</button>
+      </div>
+      <div class="cs-mode-group cs-era-group">
+        <span class="tool-label">聚焦朝代</span>
+        <div class="chips" id="cs-era-chips"></div>
+      </div>
+    </div>
+
+    <div class="res-map-shell panel" id="cs-map-shell">
+      <div class="res-map-head">
+        <div class="res-map-title">经纬因果图 <small id="cs-map-sub">经线＝纪年与朝代 · 纬线＝前因→后果 · 节点大小＝枢纽度</small></div>
+        <div class="res-map-ctrl">
+          <button class="ht-btn" data-act="out" title="缩小">−</button>
+          <span class="ht-scale" id="cs-scale">全览</span>
+          <button class="ht-btn" data-act="in" title="放大">＋</button>
+          <button class="ht-btn wide" data-act="reset" title="复位">复位</button>
+        </div>
+      </div>
+      <div class="cs-stage" id="cs-stage">
+        <svg id="cs-svg" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+        <div id="cs-nodes" class="res-nodes"></div>
+        <div class="res-tip hidden" id="cs-tip"></div>
+      </div>
+      <div class="res-legend" id="cs-legend"></div>
+    </div>
+
+    <div class="cs-route-detail hidden" id="cs-route-detail"></div>
+  </section>
+
+  <!-- ============ 枢纽榜 ============ -->
+  <section id="mode-hub" class="res-mode hidden">
+    <div class="res-list-toolbar panel">
+      <div class="tool-group"><span class="tool-label">排序</span>
+        <button class="mini-btn active" data-sort="sum">总枢纽度</button>
+        <button class="mini-btn" data-sort="out">撬动后世（出度）</button>
+        <button class="mini-btn" data-sort="in">承前启后（入度）</button>
+      </div>
+      <div class="tool-group"><span class="tool-label">范围</span><div class="chips" id="cs-hub-eras"></div></div>
+    </div>
+    <div class="cs-hub-note">枢纽度＝该事件直接引发的史事数（出度）＋直接由之而起的史事数（入度）。数值越高，越像牵一发而动全身的织机主枢。</div>
+    <div class="cs-hub-grid" id="cs-hub-grid"></div>
+  </section>
+</main>
+
+<!-- ============ 事件详情抽屉 ============ -->
+<div class="cs-drawer-mask hidden" id="cs-drawer-mask"></div>
+<aside class="cs-drawer hidden" id="cs-drawer" aria-label="史事档案">
+  <div class="cs-drawer-head">
+    <div class="cs-dr-kicker" id="cs-dr-kicker"></div>
+    <button class="icon-btn cs-dr-close" id="cs-dr-close" title="关闭">✕</button>
+  </div>
+  <div class="cs-drawer-body" id="cs-dr-body"></div>
+</aside>
+
+<script src="causality-app.js"></script>
+</body>
+</html>
