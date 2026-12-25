@@ -217,6 +217,14 @@
   function resolve(text) {
     if (!text) return { points: [], regions: [], unknown: [] };
     var s = String(text);
+    // 整串即城市名/别名（如「和田」含分隔字「和」）时直接命中，避免被切分
+    if (CITY[s] || (ALIAS[s] !== undefined && ALIAS[s])) {
+      var key0 = CITY[s] ? s : ALIAS[s];
+      var c0 = CITY[key0];
+      var g0 = toGCJ02(c0[0], c0[1]);
+      var disp0 = (key0 === "中国台湾" || key0 === "中国香港" || key0 === "中国澳门") ? key0 : s;
+      return { points: [{ label: disp0, key: key0, lat: g0[0], lng: g0[1], approx: false }], regions: [], unknown: [] };
+    }
     var parts = [], unk = [], regs = [];
     // 先抽「（今XX）」
     var br = s.match(/（今([^）]+)）/g) || [];

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>人物行迹 · 一生舆图</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="resources.css">
+<link rel="stylesheet" href="geo.css">
+<link rel="stylesheet" href="journey.css">
+<!-- 腾讯地图 GL JS：默认代理模式，前端不携带任何 Key，占位符由 WorkBuddy 运行时替换 -->
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__'
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+<script src="data.js"></script>
+<script src="eras.js"></script>
+<script src="geo-data.js"></script>
+<script src="journey-data-1.js"></script>
+<script src="journey-data-2.js"></script>
+<script src="journey-data-3.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand" id="back-home" title="返回华夏史脉">
+    <div class="seal">迹</div>
+    <div class="brand-text">
+      <h1>人物行迹</h1>
+      <p>JOURNEY OF LIVES · 一生舆图</p>
+    </div>
+  </div>
+
+  <div class="jr-top-search">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input id="jr-search" type="text" placeholder="搜人物：孔子、玄奘、苏轼、林则徐…" autocomplete="off">
+      <kbd>/</kbd>
+      <div id="jr-search-results" class="search-results hidden"></div>
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <a class="icon-btn" href="index.html" title="返回华夏史脉">⌂</a>
+    <a class="icon-btn" href="geo.html" title="前往山河行迹">◎</a>
+    <a class="icon-btn" href="causality.html" title="前往史脉织机">⟡</a>
+    <a class="icon-btn" href="resources.html" title="前往文脉藏阁">✦</a>
+    <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
+    <div class="stat-strip">
+      <div class="stat"><b id="jr-fig-count">71</b><span>人物</span></div>
+      <div class="stat"><b id="jr-stop-count">441</b><span>站点</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs res-tabs" role="tablist">
+  <button class="tab active" data-jmode="journey"><span class="tab-ico">◈</span> 一生行迹</button>
+  <button class="tab" data-jmode="atlas"><span class="tab-ico">▦</span> 群像年表</button>
+  <div class="tabs-spacer"></div>
+  <div class="tabs-hint" id="jr-mode-hint">选一朝 → 点一人 → 看其一生如何走过山河 · <kbd>空格</kbd> 播放 · <kbd>←</kbd><kbd>→</kbd> 换站</div>
+</nav>
+
+<main class="res-main">
+
+  <!-- ================= 一生行迹 ================= -->
+  <section id="jmode-journey" class="res-mode">
+    <div class="jr-era-strip panel" id="jr-era-strip"></div>
+
+    <div class="jr-layout">
+      <aside class="jr-rail panel">
+        <div class="jr-rail-head">
+          <span id="jr-era-title">春秋</span>
+          <small id="jr-era-sub">4 位关键人物</small>
+        </div>
+        <div class="jr-figs" id="jr-figs"></div>
+      </aside>
+
+      <section class="jr-main panel">
+        <div class="jr-map-head">
+          <div class="jr-map-title">
+            <b id="jr-fig-name">孔子</b>
+            <span id="jr-fig-title">周游列国十四年</span>
+            <small id="jr-map-sub">滚轮缩放 · 拖拽平移 · 点站点跳转</small>
+          </div>
+          <div class="jr-head-badges">
+            <span class="ge-badge" id="jr-engine-badge">底图加载中…</span>
+            <span class="ge-badge jr-modern-tag hidden" id="jr-modern-tag">现代 · 只标今地名</span>
+            <span class="ge-badge" id="jr-station-badge">第 1 / 6 站</span>
+          </div>
+        </div>
+
+        <div class="jr-stage" id="jr-stage">
+          <div id="jr-map-canvas" class="jr-map-canvas"></div>
+          <div class="jr-ink" id="jr-ink"></div>
+          <svg id="jr-svg" class="jr-svg hidden" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
+
+          <!-- 古今叠合滑杆 -->
+          <div class="jr-blend" id="jr-blend-wrap" title="拖动可在古舆图与今地图之间叠合">
+            <div class="jr-blend-top">
+              <span class="jr-blend-name">古舆图</span>
+              <em id="jr-blend-label">古今双标</em>
+              <span class="jr-blend-name">今地图</span>
+            </div>
+            <input type="range" id="jr-blend" min="0" max="100" value="55" aria-label="古今叠合程度">
+            <div class="jr-blend-ticks"><i>古地名</i><i>叠加</i><i>今地名</i></div>
+          </div>
+
+          <!-- 当前站浮卡 -->
+          <div class="jr-now" id="jr-now">
+            <div class="jr-now-head">
+              <b id="jr-now-year">前 551 年</b>
+              <span id="jr-now-age">0 岁</span>
+              <span class="jr-now-flag" id="jr-now-flag"></span>
+            </div>
+            <div class="jr-now-title" id="jr-now-title">生于鲁国陬邑</div>
+            <div class="jr-now-place">
+              <span class="jr-place-a" id="jr-now-a">陬邑</span>
+              <span class="jr-place-arrow">⟶</span>
+              <span class="jr-place-b" id="jr-now-b">今 山东兖州曲阜</span>
+            </div>
+            <p class="jr-now-text" id="jr-now-text">…</p>
+          </div>
+
+          <!-- 播放控制 -->
+          <div class="jr-playbar">
+            <button class="jr-ctl" id="jr-prev" title="上一站（←）">‹ 上站</button>
+            <button class="btn-gold jr-play-btn" id="jr-play">▶ 播放一生</button>
+            <button class="jr-ctl" id="jr-next" title="下一站（→）">下站 ›</button>
+            <button class="jr-ctl" id="jr-replay" title="从头重播">↺</button>
+            <div class="jr-speed" id="jr-speed">
+              <button data-s="1" class="active">1×</button><button data-s="2">2×</button><button data-s="4">4×</button>
+            </div>
+          </div>
+
+          <div class="jr-stage-hint" id="jr-stage-hint">离线经纬星图（不绘行政边界）· 今地名取现代城市位置</div>
+        </div>
+
+        <!-- 站点时间轴 -->
+        <div class="jr-timeline-wrap">
+          <div class="jr-timeline" id="jr-timeline"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 人物小传 + 古今地名对照 -->
+    <div class="jr-bio panel">
+      <div class="jr-bio-left">
+        <div class="jr-bio-kicker">BIOGRAPHY · 人物小传</div>
+        <h3 id="jr-bio-name">孔子</h3>
+        <p id="jr-bio-sum"></p>
+        <div class="jr-bio-meta" id="jr-bio-meta"></div>
+      </div>
+      <div class="jr-bio-right">
+        <div class="jr-bio-kicker" id="jr-pairs-kicker">ANCIENT ↔ TODAY · 古今地名对照</div>
+        <div class="jr-pairs" id="jr-pairs"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 群像年表 ================= -->
+  <section id="jmode-atlas" class="res-mode hidden">
+    <div class="res-hero">
+      <div class="res-hero-left">
+        <div class="res-kicker">THE ASSEMBLY · 七十余人的一生，排成一卷年表</div>
+        <h2>群像年表<span> · 谁在同一个时代走过山河</span></h2>
+        <p>按朝代分期，每朝只取数位关键人物；卡片上的色点排列，是其一生行迹的站点序列。点开任意一人，回到舆图上看其一生如何一步步走出来。</p>
+      </div>
+    </div>
+    <div class="jr-atlas-filter panel">
+      <span class="tool-label">朝代</span>
+      <div class="chips" id="jr-atlas-eras"></div>
+      <span class="tool-label" style="margin-left:auto" id="jr-atlas-count"></span>
+    </div>
+    <div class="jr-atlas" id="jr-atlas"></div>
+  </section>
+</main>
+
+<script src="journey-app.js"></script>
+</body>
+</html>
