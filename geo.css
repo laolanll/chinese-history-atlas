@@ -1,0 +1,126 @@
+/* ============ 山河行迹 · 九州历史地理 ============ */
+.res-main { max-width: 1720px; }
+.res-tabs .tab-link { text-decoration: none; }
+.res-legend .lg-item { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.res-legend .lg-item i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+.res-legend .lg-item.off { opacity: .32; }
+
+/* ---------- 朝代条 ---------- */
+.ge-era-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 14px; margin-bottom: 12px;
+}
+.ge-era-chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px;
+  border-radius: 20px; font-size: 12px; cursor: pointer;
+  background: var(--bg-2); border: 1px solid var(--border); color: var(--text-sub);
+  transition: all .18s; font-family: var(--serif); letter-spacing: .5px;
+}
+.ge-era-chip i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+.ge-era-chip:hover { border-color: var(--border-strong); color: var(--text); }
+.ge-era-chip.active {
+  background: rgba(212,175,95,.14); border-color: var(--gold); color: var(--gold-soft);
+  box-shadow: 0 0 14px -5px var(--gold);
+}
+.ge-era-chip small { font-family: var(--sans); font-size: 10px; color: var(--text-dim); }
+
+/* ---------- 工具条 ---------- */
+.ge-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px;
+  padding: 10px 16px; margin-bottom: 12px;
+}
+.tool-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.tool-label { font-size: 11px; letter-spacing: 1.5px; color: var(--text-dim); flex: none; }
+#ge-domain-chips { gap: 5px; }
+#ge-domain-chips .chip { padding: 4px 9px; font-size: 11px; }
+.mini-btn.active { border-color: var(--gold); color: var(--gold-soft); background: rgba(212,175,95,.12); }
+.ge-year-box { display: flex; align-items: center; gap: 10px; margin-left: auto; min-width: 240px; }
+.ge-year-box input[type=range] { flex: 1; accent-color: var(--gold); cursor: pointer; }
+
+/* ---------- 舆图主体 ---------- */
+.ge-map-shell { overflow: hidden; box-shadow: var(--shadow); }
+.ge-map-badges { display: flex; gap: 8px; align-items: center; }
+.ge-badge {
+  font-size: 10px; padding: 3px 9px; border-radius: 12px;
+  border: 1px solid var(--border); color: var(--text-dim); background: var(--surface);
+}
+.ge-badge.online { border-color: rgba(107,191,155,.5); color: #6bbf9b; }
+.ge-badge.offline { border-color: var(--border-strong); color: var(--gold); }
+.ge-body { display: flex; min-height: 640px; }
+.ge-stage {
+  position: relative; flex: 1; height: 640px; overflow: hidden;
+  background: var(--bg-2);
+}
+.ge-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ge-star-svg { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.ge-star-svg:active { cursor: grabbing; }
+.ge-stage-hint {
+  position: absolute; left: 14px; bottom: 14px; z-index: 12;
+  padding: 6px 11px; border-radius: 8px; font-size: 11px; line-height: 1.5;
+  background: var(--surface-2); border: 1px solid var(--border); color: var(--text-dim);
+  pointer-events: none; max-width: 70%;
+}
+.ge-star-grid { stroke: var(--border); stroke-opacity: .45; stroke-width: 1; stroke-dasharray: 2 7; }
+.ge-star-track { fill: none; stroke: var(--gold); stroke-width: 1.6; stroke-opacity: .85; stroke-dasharray: 5 6; animation: csFlow 1.2s linear infinite; }
+.ge-star-dot { cursor: pointer; }
+.ge-star-dot:hover { filter: brightness(1.5); }
+.ge-star-halo { fill: none; stroke: var(--gold); stroke-opacity: .5; }
+
+/* ---------- 侧栏档案 ---------- */
+.ge-side {
+  width: 340px; flex: none; border-left: 1px solid var(--border);
+  background: var(--bg-2); display: flex; flex-direction: column;
+}
+.ge-side-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  font-family: var(--serif); font-size: 15px; letter-spacing: 2px; color: var(--gold-soft);
+}
+.ge-side-head small { font-family: var(--sans); font-size: 10px; color: var(--text-dim); letter-spacing: 0; }
+.ge-side-body { padding: 14px 16px 30px; overflow-y: auto; flex: 1; }
+.ge-empty { font-size: 12px; color: var(--text-dim); line-height: 1.9; }
+.ge-empty b { color: var(--gold-soft); font-family: var(--serif); font-size: 14px; }
+.ge-card-title { font-family: var(--serif); font-size: 20px; letter-spacing: 1px; color: var(--gold-soft); margin: 0 0 6px; line-height: 1.4; }
+.ge-card-meta { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 12px; }
+.ge-tag { font-size: 10px; padding: 2px 8px; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-sub); }
+.ge-lead {
+  font-size: 12px; line-height: 1.85; color: var(--text);
+  padding: 10px 12px; border-left: 2px solid var(--gold); background: var(--surface);
+  border-radius: 0 8px 8px 0; margin-bottom: 12px;
+}
+.ge-sec-title { font-family: var(--serif); font-size: 12px; letter-spacing: 1.5px; color: var(--gold); margin: 14px 0 7px; }
+.ge-mini-list { display: flex; flex-direction: column; gap: 5px; }
+.ge-mini-item {
+  padding: 7px 10px; border-radius: 7px; background: var(--surface); border: 1px solid var(--border);
+  font-size: 11.5px; color: var(--text); cursor: pointer; transition: all .18s;
+}
+.ge-mini-item:hover { border-color: var(--gold); transform: translateX(2px); }
+.ge-mini-item small { display: block; color: var(--text-dim); font-size: 10px; margin-top: 2px; }
+.ge-link-btn {
+  display: inline-block; margin-top: 10px; padding: 7px 12px; border-radius: 7px;
+  background: rgba(212,175,95,.12); border: 1px solid var(--gold);
+  color: var(--gold-soft); font-size: 11.5px; text-decoration: none;
+}
+.ge-link-btn:hover { background: rgba(212,175,95,.22); }
+
+/* ---------- 行迹长卷 ---------- */
+.ge-route-filter { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px; margin-bottom: 14px; }
+.ge-route-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; padding-bottom: 40px; }
+.ge-route-card {
+  padding: 15px 16px 13px; border-radius: 12px; cursor: pointer;
+  background: var(--surface); border: 1px solid var(--border); transition: all .2s;
+}
+.ge-route-card:hover { transform: translateY(-3px); border-color: var(--gold); box-shadow: var(--shadow); }
+.ge-rc-top { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ge-rc-era { font-size: 10px; letter-spacing: 1.5px; color: var(--gold); }
+.ge-rc-year { margin-left: auto; font-size: 10px; color: var(--text-dim); }
+.ge-rc-title { font-family: var(--serif); font-size: 16px; color: var(--gold-soft); margin: 0 0 5px; letter-spacing: 1px; }
+.ge-rc-path { font-size: 12px; color: var(--text); line-height: 1.7; }
+.ge-rc-path span { color: var(--gold); margin: 0 4px; }
+.ge-rc-loc { font-size: 10.5px; color: var(--text-dim); margin-top: 7px; }
+
+@media (max-width: 1100px) {
+  .ge-body { flex-direction: column; }
+  .ge-side { width: 100%; border-left: none; border-top: 1px solid var(--border); max-height: 360px; }
+  .ge-stage { height: 520px; }
+  .ge-year-box { margin-left: 0; width: 100%; }
+}

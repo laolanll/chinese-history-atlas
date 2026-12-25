@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>山河行迹 · 九州历史地理</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="resources.css">
+<link rel="stylesheet" href="geo.css">
+<!-- 腾讯地图 GL JS：默认代理模式，前端不携带任何 Key，占位符由 WorkBuddy 运行时替换 -->
+<script type="text/javascript">
+  window._TMapSecurityConfig = {
+    serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__'
+  };
+</script>
+<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
+<script src="data.js"></script>
+<script src="eras.js"></script>
+<script src="geo-data.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+</head>
+<body>
+<canvas id="ambient" aria-hidden="true"></canvas>
+
+<header class="topbar">
+  <div class="brand" id="back-home" title="返回华夏史脉">
+    <div class="seal">舆</div>
+    <div class="brand-text">
+      <h1>山河行迹</h1>
+      <p>TERRA CHRONICA · 九州历史地理</p>
+    </div>
+  </div>
+
+  <div class="search-box">
+    <span class="search-icon">⌕</span>
+    <input id="ge-search" type="text" placeholder="检索史事、人物、地点、成语…" autocomplete="off">
+    <kbd>/</kbd>
+    <div id="ge-search-results" class="search-results hidden"></div>
+  </div>
+
+  <div class="topbar-right">
+    <a class="icon-btn" href="index.html" title="返回华夏史脉">⌂</a>
+    <a class="icon-btn" href="causality.html" title="前往史脉织机">⟡</a>
+    <a class="icon-btn" href="resources.html" title="前往文脉藏阁">✦</a>
+    <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
+    <div class="stat-strip">
+      <div class="stat"><b id="ge-ev-count">717</b><span>史事</span></div>
+      <div class="stat"><b id="ge-pt-count">0</b><span>落点</span></div>
+    </div>
+  </div>
+</header>
+
+<nav class="tabs res-tabs" role="tablist">
+  <button class="tab active" data-mode="map"><span class="tab-ico">◎</span> 九州舆图</button>
+  <button class="tab" data-mode="routes"><span class="tab-ico">↝</span> 行迹长卷</button>
+  <div class="tabs-spacer"></div>
+  <div class="tabs-hint" id="ge-mode-hint">按朝代点亮史事与人物籍贯 · <kbd>Tab</kbd> 切换 · <kbd>/</kbd> 检索</div>
+</nav>
+
+<main class="res-main">
+  <!-- ============ 九州舆图 ============ -->
+  <section id="mode-map" class="res-mode">
+    <div class="res-hero">
+      <div class="res-hero-left">
+        <div class="res-kicker">TERRA CHRONICA · 以地为经，以时为纬</div>
+        <h2>山河行迹<span> · 在九州大地上点亮王朝</span></h2>
+        <p>把 <b id="ge-hero-ev">717</b> 件史事与 <b id="ge-hero-pe">652</b> 位人物的籍贯安放回真实山河。选一个朝代，看事件如何在此起彼落；「→」串起的行军与迁都，会化作流光轨。坐标采用 GCJ-02，底图使用合规地图服务。</p>
+      </div>
+      <div class="res-hero-actions">
+        <button class="btn-gold" id="ge-play">▶ 年代巡游</button>
+        <button class="btn-ghost" id="ge-reset">全史总览</button>
+      </div>
+    </div>
+
+    <div class="ge-era-bar panel" id="ge-era-bar"></div>
+
+    <div class="ge-toolbar panel">
+      <div class="tool-group"><span class="tool-label">图层</span>
+        <button class="mini-btn active" id="ge-toggle-events">史事点位</button>
+        <button class="mini-btn active" id="ge-toggle-people">人物籍贯</button>
+        <button class="mini-btn active" id="ge-toggle-routes">行迹光轨</button>
+      </div>
+      <div class="tool-group"><span class="tool-label">领域</span><div class="chips" id="ge-domain-chips"></div></div>
+      <div class="ge-year-box">
+        <span class="tool-label" id="ge-year-label">全史</span>
+        <input type="range" id="ge-year-range" min="0" max="100" value="100">
+      </div>
+    </div>
+
+    <div class="ge-map-shell panel">
+      <div class="res-map-head">
+        <div class="res-map-title">九州舆图 <small id="ge-map-sub">点击光点查看史事档案 · 光轨为「→」所记行迹</small></div>
+        <div class="ge-map-badges">
+          <span class="ge-badge" id="ge-engine-badge">底图加载中…</span>
+          <span class="ge-badge" id="ge-stat-badge"></span>
+        </div>
+      </div>
+      <div class="ge-body">
+        <div class="ge-stage" id="ge-stage">
+          <div id="ge-map-canvas" class="ge-map-canvas"></div>
+          <svg id="ge-star-svg" class="ge-star-svg hidden" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none"></svg>
+          <div class="ge-stage-hint" id="ge-stage-hint"></div>
+        </div>
+        <aside class="ge-side" id="ge-side">
+          <div class="ge-side-head"><span>史事档案</span><small id="ge-side-era">全史</small></div>
+          <div class="ge-side-body" id="ge-side-body"></div>
+        </aside>
+      </div>
+      <div class="res-legend" id="ge-legend"></div>
+    </div>
+  </section>
+
+  <!-- ============ 行迹长卷 ============ -->
+  <section id="mode-routes" class="res-mode hidden">
+    <div class="res-hero">
+      <div class="res-hero-left">
+        <div class="res-kicker">ITINERARIES · 山河之间的迁徙、征伐与巡幸</div>
+        <h2>行迹长卷<span> · 一步一步走过历史</span></h2>
+        <p>从「洛阳 → 长安」到「北京 → 西安 → 重庆」，把史料中带方向的行迹抽成一条条可回放的光轨。点任意一条，在舆图上点亮全程。</p>
+      </div>
+    </div>
+    <div class="ge-route-filter panel">
+      <span class="tool-label">朝代</span><div class="chips" id="ge-route-eras"></div>
+      <span class="tool-label" style="margin-left:auto" id="ge-route-count"></span>
+    </div>
+    <div class="ge-route-grid" id="ge-route-grid"></div>
+  </section>
+</main>
+
+<script src="geo-app.js"></script>
+</body>
+</html>
