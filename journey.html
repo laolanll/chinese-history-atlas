@@ -133,6 +133,7 @@
             <span class="ge-badge jr-modern-tag hidden" id="jr-modern-tag">现代 · 只标今地名</span>
             <button class="ge-badge jr-dist-btn active" id="jr-dist-toggle" title="显示/隐藏站间直线里程">⇢ 里程</button>
             <span class="ge-badge" id="jr-station-badge">第 1 / 6 站</span>
+            <button class="ge-badge jr-export-btn" data-jexport-trigger title="导出当前视图">⤓ 导出</button>
           </div>
         </div>
 
@@ -257,12 +258,24 @@
       <span class="tool-label">朝代</span>
       <div class="chips" id="jr-atlas-eras"></div>
       <span class="tool-label" style="margin-left:auto" id="jr-atlas-count"></span>
+      <button class="ge-badge jr-export-btn" data-jexport-trigger title="导出群像年表">⤓ 导出</button>
     </div>
     <div class="jr-atlas" id="jr-atlas"></div>
   </section>
 </main>
 
+<div class="jr-export-menu hidden" id="jr-export-menu" role="menu">
+  <div class="jr-export-cap"><b id="jr-export-target">孔子</b><small id="jr-export-kind">一生行迹</small></div>
+  <button type="button" data-jexport="md"><i>▤</i><span><b>Obsidian 笔记卡片</b><small>Markdown · 年表、出处与双链</small></span></button>
+  <button type="button" data-jexport="svg"><i>◈</i><span><b>SVG 舆图海报</b><small>离线自包含 · 山川与行迹</small></span></button>
+  <button type="button" data-jexport="geojson"><i>⌖</i><span><b>GeoJSON 地理数据</b><small>LineString + 站点 Point · GCJ-02</small></span></button>
+  <div class="jr-export-sep"></div>
+  <button type="button" data-jexport="copy"><i>⧉</i><span><b>复制 Markdown</b><small>直接粘贴进 Obsidian</small></span></button>
+</div>
+<div class="jr-export-toast" id="jr-export-toast"></div>
+
 <script src="journey-app.js"></script>
 <script src="journey-alt.js"></script>
+<script src="journey-export.js"></script>
 </body>
 </html>
