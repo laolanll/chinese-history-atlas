@@ -57,19 +57,28 @@
   var figures = ((window.JOURNEY_DATA || {}).figures || []).map(function (f, fi) {
     var pack = PACKS[f.era] || {};
     var modern = !!MODERN_ERAS[f.era];
+    var phases = f.phases || [];
     var steps = (f.steps || []).map(function (s) {
       var r = GEO.resolve(s[2]);
       var p = r.points[0];
       return {
-        y: s[0], age: s[0] - f.born, a: s[1], b: s[2], title: s[3], text: s[4], same: s[1] === s[2],
+        y: s[0], age: s[0] - f.born, a: s[1], b: s[2], title: s[3], text: s[4], src: s[5] || "", same: s[1] === s[2],
         lat: p ? p.lat : 0, lng: p ? p.lng : 0, ok: !!p
       };
     }).filter(function (s) { return s.ok; });
+    steps.forEach(function (sp, i) {
+      var pi = 0;
+      for (var j = 0; j < phases.length; j++) if (i >= phases[j].at) pi = j;
+      sp.phaseIdx = pi;
+      sp.phase = phases[pi] ? phases[pi].name : "";
+      sp.phaseStart = phases[pi] ? phases[pi].at === i : false;
+    });
     var segKm = [];
     for (var i = 0; i < steps.length - 1; i++) segKm.push(havKm(steps[i], steps[i + 1]));
     return {
       id: f.id, era: f.era, name: f.name, g: f.g || f.name.slice(0, 1), born: f.born, died: f.died,
       title: f.title, sum: f.sum, steps: steps, segKm: segKm, _i: fi, modern: modern,
+      deep: phases.length > 0, phases: phases, source: f.source || "",
       eraName: pack.name || f.era, color: pack.color || "#d4af5f"
     };
   }).filter(function (f) { return f.steps.length >= 2; });
@@ -182,7 +191,9 @@
   function renderTimeline() {
     var f = st.fig;
     byId("jr-timeline").innerHTML = f.steps.map(function (s, i) {
-      return '<button class="jr-tl-step" data-step="' + i + '">' +
+      return '<button class="jr-tl-step' + (s.phaseStart ? " phase-start" : "") + '" data-step="' + i + '"' +
+        (s.phase || s.src ? ' title="' + esc([s.phase, s.src].filter(Boolean).join(" · ")) + '"' : "") + '>' +
+        (s.phaseStart && s.phase ? '<span class="jr-tl-phase">' + esc(s.phase) + "</span>" : "") +
         '<span class="jr-tl-dot"></span>' +
         '<span class="jr-tl-year">' + esc(yearShort(s.y)) + "</span>" +
         '<span class="jr-tl-place">' + esc(s.a) + "</span>" +
@@ -225,9 +236,27 @@
     $$("[data-pair]").forEach(function (el) {
       el.addEventListener("click", function () { jumpTo(parseInt(el.getAttribute("data-pair"), 10)); });
     });
+    renderSources(f);
+  }
+  function renderSources(f) {
+    var box = byId("jr-sources");
+    if (!box) return;
+    box.classList.toggle("hidden", !f.deep);
+    if (!f.deep) return;
+    byId("jr-sources-main").textContent = f.source;
+    byId("jr-sources-list").innerHTML = f.steps.map(function (s, i) {
+      return '<div class="jr-src-row' + (i === st.k ? " active" : "") + '" data-src="' + i + '">' +
+        '<span class="jr-src-y">' + esc(yearShort(s.y)) + "</span>" +
+        '<span class="jr-src-t">' + esc(s.title) + "</span>" +
+        '<span class="jr-src-b">' + esc(s.src) + "</span></div>";
+    }).join("");
+    $$("[data-src]", box).forEach(function (el) {
+      el.addEventListener("click", function () { jumpTo(parseInt(el.getAttribute("data-src"), 10)); });
+    });
   }
   function syncBioActive() {
     $$("[data-pair]").forEach(function (el, i) { el.classList.toggle("active", i === st.k); });
+    $$("[data-src]").forEach(function (el, i) { el.classList.toggle("active", i === st.k); });
   }
 
   /* ---------- 当前站浮卡 ---------- */
@@ -249,6 +278,9 @@
       for (var i = 0; i < idx; i++) cum += f.segKm[i];
       kmEl.textContent = idx > 0 ? "距上站 " + fmtKm(f.segKm[idx - 1]) + " · 累计 " + fmtKm(cum) : "起点";
     }
+    var phEl = byId("jr-now-phase"), srcEl = byId("jr-now-src");
+    if (phEl) { phEl.classList.toggle("hidden", !f.deep); phEl.textContent = s.phase ? "◈ " + s.phase : ""; }
+    if (srcEl) { srcEl.classList.toggle("hidden", !f.deep || !s.src); srcEl.textContent = s.src ? "史料 · " + s.src : ""; }
     byId("jr-now-text").textContent = s.text;
     syncBioActive();
     syncTimeline();
@@ -1009,9 +1041,9 @@
         return "<i></i>" + (i < f.steps.length - 1 ? "<u></u>" : "");
       }).join("");
       var route = f.steps.map(function (s) { return s.a; }).join(" → ");
-      return '<div class="jr-atlas-card" data-afig="' + esc(f.id) + '">' +
+      return '<div class="jr-atlas-card' + (f.deep ? " deep" : "") + '" data-afig="' + esc(f.id) + '">' +
         '<div class="jr-ac-top"><div class="jr-ac-seal">' + esc(f.g) + "</div>" +
-        '<div class="jr-ac-name">' + esc(f.name) + "</div>" +
+        '<div class="jr-ac-name">' + esc(f.name) + (f.deep ? '<em class="jr-ac-deep">精编</em>' : "") + "</div>" +
         '<div class="jr-ac-era">' + esc(f.eraName) + " · " + esc(yearShort(f.born)) + "</div></div>" +
         '<div class="jr-ac-title">' + esc(f.title) + "</div>" +
         '<div class="jr-ac-dots">' + dots + "</div>" +

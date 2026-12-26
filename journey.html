@@ -25,6 +25,7 @@
 <script src="journey-data-5.js"></script>
 <script src="journey-data-6.js"></script>
 <script src="journey-data-7.js"></script>
+<script src="journey-deep.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body>
@@ -122,6 +123,7 @@
               <span class="jr-now-flag" id="jr-now-flag"></span>
               <span class="jr-now-km" id="jr-now-km"></span>
             </div>
+            <div class="jr-now-phase hidden" id="jr-now-phase"></div>
             <div class="jr-now-title" id="jr-now-title">生于鲁国陬邑</div>
             <div class="jr-now-place">
               <span class="jr-place-a" id="jr-now-a">陬邑</span>
@@ -129,6 +131,7 @@
               <span class="jr-place-b" id="jr-now-b">今 山东兖州曲阜</span>
             </div>
             <p class="jr-now-text" id="jr-now-text">…</p>
+            <div class="jr-now-src hidden" id="jr-now-src"></div>
           </div>
 
           <!-- 播放控制 -->
@@ -160,10 +163,14 @@
         <p id="jr-bio-sum"></p>
         <div class="jr-bio-meta" id="jr-bio-meta"></div>
       </div>
-      <div class="jr-bio-right">
-        <div class="jr-bio-kicker" id="jr-pairs-kicker">ANCIENT ↔ TODAY · 古今地名对照</div>
-        <div class="jr-pairs" id="jr-pairs"></div>
-      </div>
+        <div class="jr-bio-right">
+          <div class="jr-bio-kicker" id="jr-pairs-kicker">ANCIENT ↔ TODAY · 古今地名对照</div>
+          <div class="jr-pairs" id="jr-pairs"></div>
+          <div class="jr-sources hidden" id="jr-sources">
+            <div class="jr-sources-head"><span id="jr-sources-title">SOURCES · 逐站史料出处</span><small id="jr-sources-main"></small></div>
+            <div class="jr-sources-list" id="jr-sources-list"></div>
+          </div>
+        </div>
     </div>
   </section>
 
@@ -173,7 +180,7 @@
       <div class="res-hero-left">
         <div class="res-kicker">THE ASSEMBLY · 一百七十余人的一生，排成一卷年表</div>
         <h2>群像年表<span> · 谁在同一个时代走过山河</span></h2>
-        <p>按朝代分期，只收正史本传、一手文献或考古铭文可考的关键人物；每站均有明确出处，且可定位到具体今城市，不收传说与行迹无据者。卡片上的色点排列，是其一生行迹的站点序列；点开任意一人，回到舆图上看其一生如何一步步走出来。</p>
+        <p>按朝代分期，只收正史本传、一手文献或考古铭文可考的关键人物；每站均有明确出处，且可定位到具体今城市，不收传说与行迹无据者。带「精编」印章的六位重点人物（孔子、李白、杜甫、徐霞客、王阳明、林则徐）已逐站补注史料出处并划分人生阶段。卡片上的色点排列，是其一生行迹的站点序列；点开任意一人，回到舆图上看其一生如何一步步走出来。</p>
       </div>
     </div>
     <div class="jr-atlas-filter panel">
