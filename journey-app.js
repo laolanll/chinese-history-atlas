@@ -18,6 +18,18 @@
   var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   var yearShort = function (y) { return y < 0 ? "前" + Math.abs(y) : "" + y; };
   var yearLong = function (y) { return y < 0 ? "前 " + Math.abs(y) + " 年" : y + " 年"; };
+  // 球面大圆距离（公里）：站点间直线距离，非实际道路里程
+  function havKm(a, b) {
+    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
+    var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
+    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+  }
+  function fmtKm(km) {
+    if (km < 5) return "同城";
+    var n = Math.round(km / 10) * 10;
+    return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",") + " km";
+  }
 
   /* ---------- 主题 ---------- */
   try { if (localStorage.getItem("hy-theme") === "light") document.body.classList.add("light"); } catch (e) {}
@@ -53,9 +65,11 @@
         lat: p ? p.lat : 0, lng: p ? p.lng : 0, ok: !!p
       };
     }).filter(function (s) { return s.ok; });
+    var segKm = [];
+    for (var i = 0; i < steps.length - 1; i++) segKm.push(havKm(steps[i], steps[i + 1]));
     return {
       id: f.id, era: f.era, name: f.name, g: f.g || f.name.slice(0, 1), born: f.born, died: f.died,
-      title: f.title, sum: f.sum, steps: steps, _i: fi, modern: modern,
+      title: f.title, sum: f.sum, steps: steps, segKm: segKm, _i: fi, modern: modern,
       eraName: pack.name || f.era, color: pack.color || "#d4af5f"
     };
   }).filter(function (f) { return f.steps.length >= 2; });
@@ -70,9 +84,17 @@
   /* ---------- 状态 ---------- */
   var st = {
     era: null, fig: null, k: 0, t: 0, phase: "hold", holdLeft: 0,
-    playing: false, speed: 1, blend: 55, userPan: false,
+    playing: false, speed: 1, blend: 55, userPan: false, showDist: true,
     atlasEra: "", _segDur: 1600
   };
+  // 里程开关状态（记忆到 localStorage，默认开启）
+  try { if (localStorage.getItem("hy-jr-dist") === "0") st.showDist = false; } catch (e) {}
+  function syncDistToggle() {
+    document.body.classList.toggle("jr-hide-dist", !st.showDist);
+    var b = byId("jr-dist-toggle");
+    if (b) { b.classList.toggle("active", st.showDist); b.textContent = st.showDist ? "⇢ 里程" : "⇢ 里程已隐"; }
+    if (engine === "online" && onlineOK && mLayers && mLayers.dist) updateOnlineDists();
+  }
 
   /* ---------- 引擎检测 ---------- */
   var proxy = (window._TMapSecurityConfig && window._TMapSecurityConfig.serviceHost) || "";
@@ -164,7 +186,8 @@
         '<span class="jr-tl-dot"></span>' +
         '<span class="jr-tl-year">' + esc(yearShort(s.y)) + "</span>" +
         '<span class="jr-tl-place">' + esc(s.a) + "</span>" +
-        (s.same ? "" : '<span class="jr-tl-mod">今 ' + esc(s.b) + "</span>") + "</button>";
+        (s.same ? "" : '<span class="jr-tl-mod">今 ' + esc(s.b) + "</span>") +
+        (i > 0 ? '<span class="jr-tl-km">⇢ ' + esc(fmtKm(f.segKm[i - 1])) + "</span>" : "") + "</button>";
     }).join("");
     $$(".jr-tl-step").forEach(function (el) {
       el.addEventListener("click", function () { jumpTo(parseInt(el.getAttribute("data-step"), 10)); });
@@ -184,21 +207,14 @@
   }
 
   /* ---------- 小传与古今对照 ---------- */
-  function havKm(a, b) {
-    var R = 6371, dLat = (b.lat - a.lat) * Math.PI / 180, dLng = (b.lng - a.lng) * Math.PI / 180;
-    var la1 = a.lat * Math.PI / 180, la2 = b.lat * Math.PI / 180;
-    var h = Math.sin(dLat / 2) * Math.sin(dLat / 2) + Math.cos(la1) * Math.cos(la2) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
-    return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
-  }
   function renderBio() {
     var f = st.fig;
     byId("jr-bio-name").textContent = f.name;
     byId("jr-bio-sum").textContent = f.sum;
-    var km = 0;
-    for (var i = 0; i < f.steps.length - 1; i++) km += havKm(f.steps[i], f.steps[i + 1]);
+    var km = f.segKm.reduce(function (a, b) { return a + b; }, 0);
     byId("jr-bio-meta").innerHTML = [
       f.eraName, yearShort(f.born) + " — " + yearShort(f.died), "享年约 " + (f.died - f.born) + " 岁",
-      f.title, f.steps.length + " 站", "行迹约 " + Math.round(km / 10) * 10 + " 公里"
+      f.title, f.steps.length + " 站", "直线行迹约 " + fmtKm(km).replace(" km", " 公里")
     ].map(function (t) { return "<span>" + esc(t) + "</span>"; }).join("");
     var kick = byId("jr-pairs-kicker");
     if (kick) kick.textContent = f.modern ? "PLACES · 行迹地名（今地名）" : "ANCIENT ↔ TODAY · 古今地名对照";
@@ -227,6 +243,12 @@
     byId("jr-now-a").textContent = single ? s.b : s.a;
     byId("jr-now-b").textContent = single ? "" : "今 " + s.b;
     byId("jr-now").querySelector(".jr-place-arrow").style.display = single ? "none" : "";
+    var kmEl = byId("jr-now-km");
+    if (kmEl) {
+      var cum = 0;
+      for (var i = 0; i < idx; i++) cum += f.segKm[i];
+      kmEl.textContent = idx > 0 ? "距上站 " + fmtKm(f.segKm[idx - 1]) + " · 累计 " + fmtKm(cum) : "起点";
+    }
     byId("jr-now-text").textContent = s.text;
     syncBioActive();
     syncTimeline();
@@ -417,6 +439,18 @@
     s += '<path class="jr-plan" d="' + d + '" stroke-dasharray="4 9"/>';
     s += '<path class="jr-done-soft" id="jr-done-soft" d="' + d + '" stroke-dasharray="' + total.toFixed(1) + " " + total.toFixed(1) + '" stroke-dashoffset="' + total.toFixed(1) + '"/>';
     s += '<path class="jr-done" id="jr-done" d="' + d + '" stroke-dasharray="' + total.toFixed(1) + " " + total.toFixed(1) + '" stroke-dashoffset="' + total.toFixed(1) + '"/>';
+    // 段间直线距离胶囊（每段中点，沿法线轻度偏移避让）
+    s += '<g id="jr-dists">';
+    for (var si = 0; si < f.steps.length - 1; si++) {
+      var p0 = pts[si], p1 = pts[si + 1];
+      var dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+      var nx = -dy / len, ny = dx / len;
+      if (ny > 0) { nx = -nx; ny = -ny; }   // 法线统一朝「上方」
+      s += '<g class="jr-dist" data-seg="' + si + '">' +
+        '<rect class="jr-dist-bg" x="0" y="0" width="0" height="0" rx="4"/>' +
+        '<text class="jr-dist-txt" x="0" y="0">' + esc(fmtKm(f.segKm[si])) + "</text></g>";
+    }
+    s += "</g>";
     // 站点
     s += '<g id="jr-nodes">';
     f.steps.forEach(function (sp, i) {
@@ -459,6 +493,16 @@
           ring: g.querySelector(".jr-node-ring"), dot: g.querySelector(".jr-node-dot"),
           labA: g.querySelector(".jr-lab-a"), labM: g.querySelector(".jr-lab-m"),
           single: !g.querySelector(".jr-lab-m")
+        };
+      }),
+      dists: $$("#jr-dists .jr-dist", svgEl).map(function (g, i) {
+        var p0 = pts[i], p1 = pts[i + 1];
+        var dx = p1.x - p0.x, dy = p1.y - p0.y, len = Math.sqrt(dx * dx + dy * dy) || 1;
+        var nx = -dy / len, ny = dx / len;
+        if (ny > 0) { nx = -nx; ny = -ny; }
+        return {
+          g: g, bg: g.querySelector(".jr-dist-bg"), txt: g.querySelector(".jr-dist-txt"),
+          x: (p0.x + p1.x) / 2, y: (p0.y + p1.y) / 2, nx: nx, ny: ny, km: f.segKm[i]
         };
       }),
       refs: byId("jr-refs"),
@@ -536,6 +580,11 @@
       t.el.setAttribute("y", (t.y + u * 3.4).toFixed(2));
     });
     scene.gridTexts.forEach(function (t) { t.setAttribute("font-size", fr.toFixed(2)); });
+    var fd = u * 9.4;
+    scene.dists.forEach(function (d) {
+      d.txt.setAttribute("font-size", fd.toFixed(2));
+      d.txt.setAttribute("stroke-width", (u * 1.6).toFixed(2));
+    });
   }
 
   // 标签避让：站点挨得近时（如 长沙 / 湘潭），把后来的标签挪到下方或更远处，避免字样相叠
@@ -585,6 +634,28 @@
           if (tm) boxes.push({ l: sx - wm / 2, r: sx + wm / 2, t: sy + 17 - FM * 0.88, b: sy + 17 + FM * 0.26, own: idx });
         }
       }
+    });
+    // 段距胶囊：躲开站点与地名标签，沿线段法线两侧寻找空位
+    var cands = [12, -12, 26, -26, 40, -40, 56, -56];
+    scene.dists.forEach(function (d, i) {
+      var sx = (d.x - ox) / u, sy = (d.y - oy) / u;
+      var t = d.txt.textContent || "";
+      var w = /^\d/.test(t) ? t.length * 6.2 + 14 : t.length * 9.6 + 14;
+      var h = 17, off = cands[0], found = false;
+      for (var c = 0; c < cands.length; c++) {
+        var cx = sx + d.nx * cands[c], cy = sy + d.ny * cands[c];
+        var b = { l: cx - w / 2, r: cx + w / 2, t: cy - h / 2, b: cy + h / 2 };
+        if (!hit(b, -1000 - i)) { off = cands[c]; boxes.push({ l: b.l, r: b.r, t: b.t, b: b.b, own: -1000 - i }); found = true; break; }
+      }
+      if (!found) off = cands[0];
+      var cx2 = d.x + u * (d.nx * off), cy2 = d.y + u * (d.ny * off);
+      d.bg.setAttribute("x", (cx2 - u * w / 2).toFixed(2));
+      d.bg.setAttribute("y", (cy2 - u * h / 2).toFixed(2));
+      d.bg.setAttribute("width", (u * w).toFixed(2));
+      d.bg.setAttribute("height", (u * h).toFixed(2));
+      d.bg.setAttribute("rx", (u * 4).toFixed(2));
+      d.txt.setAttribute("x", cx2.toFixed(2));
+      d.txt.setAttribute("y", cy2.toFixed(2));
     });
   }
 
@@ -644,6 +715,18 @@
       scene.core.setAttribute("cx", p.x.toFixed(1)); scene.core.setAttribute("cy", p.y.toFixed(1));
       scene.halo.setAttribute("cx", p.x.toFixed(1)); scene.halo.setAttribute("cy", p.y.toFixed(1));
     }
+    // 距离胶囊：在途段显示实时累计里程「已行 / 全长」
+    if (scene.dists && scene.dists.length) {
+      var curD = st.phase === "travel" ? scene.dists[st.k] : null;
+      scene.dists.forEach(function (d, i) {
+        var txt = fmtKm(d.km);
+        if (curD === d && d.km >= 5) {
+          var part = Math.round((st.t * d.km) / 10) * 10;
+          txt = fmtKm(part).replace(" km", "") + " / " + fmtKm(d.km);
+        }
+        if (d.txt.textContent !== txt) d.txt.textContent = txt;
+      });
+    }
   }
 
   function updateNodeState() {
@@ -654,6 +737,10 @@
       el.classList.toggle("visited", i <= st.k);
       el.classList.toggle("cur", i === st.k || (st.phase === "travel" && i === st.k + 1));
       el.classList.toggle("hollow", i > st.k + (st.phase === "travel" ? 1 : 0));
+    });
+    if (scene.dists) scene.dists.forEach(function (d, i) {
+      d.g.classList.toggle("passed", i < st.k);
+      d.g.classList.toggle("cur", i === st.k);
     });
     updateLabelOpacity();
   }
@@ -735,7 +822,10 @@
           layers.labM = new TMap.MultiLabel({ map: map, styles: {
             m: new TMap.MultiLabelStyle({ color: "#9fc0e8", size: 12, offset: { x: 0, y: 6 }, alignment: "center", verticalAlignment: "top", strokeColor: "#0f1115", strokeWidth: 2 })
           }, geometries: [] });
-        } catch (e2) { layers.labA = null; layers.labM = null; }
+          layers.dist = new TMap.MultiLabel({ map: map, styles: {
+            d: new TMap.MultiLabelStyle({ color: "#ffd98a", size: 10, offset: { x: 0, y: -10 }, alignment: "center", verticalAlignment: "middle", strokeColor: "#0f1115", strokeWidth: 2.4 })
+          }, geometries: [] });
+        } catch (e2) { layers.labA = null; layers.labM = null; layers.dist = null; }
       }
       mLayers = layers;
       onlineOK = true;
@@ -758,6 +848,7 @@
         return { id: "n" + i, styleId: i === st.k ? "cur" : "node", position: new TMap.LatLng(s.lat, s.lng) };
       }));
       updateOnlineLabels();
+      updateOnlineDists();
       updateOnlineProgress(st.phase === "travel" ? st.k + st.t : st.k);
       focusOnline();
     } catch (e) { console.warn(e); }
@@ -796,6 +887,17 @@
       });
       mLayers.labA.setGeometries(ga);
       mLayers.labM.setGeometries(gm);
+    } catch (e) {}
+  }
+
+  function updateOnlineDists() {
+    if (!onlineOK || !mLayers || !mLayers.dist || !st.fig) return;
+    var TMap = window.TMap, f = st.fig;
+    try {
+      mLayers.dist.setGeometries(!st.showDist ? [] : f.segKm.map(function (km, i) {
+        var a = f.steps[i], b = f.steps[i + 1];
+        return { id: "d" + i, styleId: "d", position: new TMap.LatLng((a.lat + b.lat) / 2, (a.lng + b.lng) / 2), content: fmtKm(km) };
+      }));
     } catch (e) {}
   }
 
@@ -988,6 +1090,12 @@
       if (st.phase === "travel") st._segDur = st.fig.segDur[st.k] / st.speed;
     });
   });
+  byId("jr-dist-toggle").addEventListener("click", function () {
+    st.showDist = !st.showDist;
+    try { localStorage.setItem("hy-jr-dist", st.showDist ? "1" : "0"); } catch (e) {}
+    syncDistToggle();
+  });
+  syncDistToggle();
 
   document.addEventListener("keydown", function (ev) {
     if (/INPUT|TEXTAREA/.test(ev.target.tagName)) {
