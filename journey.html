@@ -17,6 +17,9 @@
   // https://lbs.qq.com/dev/console/key/manage 免费申请个人 Key 并替换下方占位符（建议配置 Referer 白名单）
   // 不填也不影响使用：WorkBuddy 预览走本地代理免 Key，独立部署自动显示离线彩色舆图
   window.JR_TMAP_KEY = "Please apply for your own key at the Tencent Location Service Open Platform and replace this placeholder";
+  // 可选升级：到天地图开放平台 https://console.tianditu.gov.cn 免费申请「浏览器端」Key，
+  // 填入下方引号即可启用国家官方地形晕渲（ter_w）与矢量底图（vec_w）；留空则使用零 Key 自绘山川。
+  window.JR_TDT_KEY = "";
   (function () {
     var proxyLive = window._TMapSecurityConfig.serviceHost.indexOf("__WB_HTTP_PORT__") < 0;
     var keyLive = window.JR_TMAP_KEY.indexOf("Please apply for your own key") < 0;
@@ -48,6 +51,7 @@
 <script src="journey-data-7.js"></script>
 <script src="journey-deep.js"></script>
 <script src="journey-deep-2.js"></script>
+<script src="journey-phys.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body>

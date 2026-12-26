@@ -115,7 +115,7 @@
   byId("jr-engine-badge").className = "ge-badge " + (engine === "online" ? "online" : "offline");
   var HINT = {
     online: { anc: "青绿古舆图 ↔ 现代地图 · 拖动滑杆叠合古今 · 滚轮缩放", mod: "现代彩色地图 · 只标今天的地名 · 滚轮缩放" },
-    star: { anc: "青绿古舆图 ↔ 现代参照（不绘行政边界）· 浅点为今城市 · WorkBuddy 预览可加载免费合规底图", mod: "现代参照图 · 只标今地名（不绘行政边界）" }
+    star: { anc: "青绿山川舆图 ↔ 现代参照（河流山脉为示意，不绘行政边界）· 浅点为今城市", mod: "现代参照图 · 只标今地名（不绘行政边界）" }
   };
   byId("jr-stage-hint").textContent = HINT[engine === "online" ? "online" : "star"].anc;
 
@@ -459,6 +459,23 @@
       s += '<text class="jr-grid-text" x="5" y="' + (gy - 4).toFixed(1) + '">' + lat + "°N</text>";
     }
     s += "</g>";
+    // 山川水系示意（仅境内河流概略走向与名山点位，不绘国界 / 海岸线 / 行政区划）
+    var PHYS = (window.JOURNEY_DATA || {}).phys || { rivers: [], mountains: [] };
+    s += '<g class="jr-phys" id="jr-phys">';
+    s += '<g class="jr-phys-rivers">';
+    PHYS.rivers.forEach(function (r) {
+      var rd = r.path.map(function (p, i) { var q = pr(p[0], p[1]); return (i ? "L" : "M") + q.x.toFixed(1) + " " + q.y.toFixed(1); }).join(" ");
+      s += '<path class="jr-river" data-name="' + esc(r.name) + '" d="' + rd + '"/>';
+    });
+    s += "</g>";
+    s += '<g class="jr-phys-mtns">';
+    PHYS.mountains.forEach(function (m) {
+      var q = pr(m.lat, m.lng);
+      s += '<g class="jr-mtn" data-x="' + q.x.toFixed(1) + '" data-y="' + q.y.toFixed(1) + '">' +
+        '<path class="jr-mtn-icon" d="M -9 4 L -4.5 -4 L -1.5 0.5 L 3 -7 L 9 4"/>' +
+        '<text class="jr-mtn-name" x="0" y="-9">' + esc(m.name) + "</text></g>";
+    });
+    s += "</g></g>";
     // 今城市参照点（只标点位与今名，不绘边界）
     s += '<g class="jr-refs" id="jr-refs">';
     REF_CITIES.forEach(function (c) {
@@ -541,6 +558,8 @@
         };
       }),
       refs: byId("jr-refs"),
+      phys: byId("jr-phys"),
+      mtns: $$("#jr-phys .jr-mtn", svgEl),
       plan: svgEl.querySelector(".jr-plan"),
       gridLines: $$(".jr-grid-line", svgEl),
       refDots: $$("#jr-refs .jr-ref-dot", svgEl),
@@ -615,6 +634,9 @@
       t.el.setAttribute("y", (t.y + u * 3.4).toFixed(2));
     });
     scene.gridTexts.forEach(function (t) { t.setAttribute("font-size", fr.toFixed(2)); });
+    if (scene.mtns) scene.mtns.forEach(function (g) {
+      g.setAttribute("transform", "translate(" + g.getAttribute("data-x") + "," + g.getAttribute("data-y") + ") scale(" + u.toFixed(4) + ")");
+    });
     var fd = u * 9.4;
     scene.dists.forEach(function (d) {
       d.txt.setAttribute("font-size", fd.toFixed(2));
@@ -862,6 +884,20 @@
           }, geometries: [] });
         } catch (e2) { layers.labA = null; layers.labM = null; layers.dist = null; }
       }
+      // 山川水系示意层（仅境内河流与名山，随古今滑杆显隐）
+      try {
+        var mtnSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="-12 -9 24 18">' +
+          '<path d="M -9 4 L -4.5 -4 L -1.5 0.5 L 3 -7 L 9 4" fill="none" stroke="#6cc9b8" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+        layers.phys = new TMap.MultiPolyline({ map: map, styles: {
+          river: new TMap.PolylineStyle({ color: "#6cc9b8", width: 2, borderWidth: 0, lineCap: "round" })
+        }, geometries: [] });
+        layers.mtnIcon = new TMap.MultiMarker({ map: map, styles: {
+          mtn: new TMap.MarkerStyle({ width: 24, height: 18, anchor: { x: 12, y: 9 }, src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(mtnSvg) })
+        }, geometries: [] });
+        layers.mtnName = new TMap.MultiLabel({ map: map, styles: {
+          mn: new TMap.MultiLabelStyle({ color: "#8fd8c8", size: 10, offset: { x: 0, y: -11 }, alignment: "center", verticalAlignment: "middle", strokeColor: "#0f2428", strokeWidth: 2 })
+        }, geometries: [] });
+      } catch (e3) { layers.phys = null; layers.mtnIcon = null; layers.mtnName = null; }
       mLayers = layers;
       onlineOK = true;
       return true;
@@ -997,9 +1033,37 @@
         ? "sepia(" + (0.42 * anc).toFixed(2) + ") hue-rotate(" + (112 * anc).toFixed(0) + "deg) saturate(" + (1 + 0.45 * anc).toFixed(2) + ") contrast(" + (1 + 0.06 * anc).toFixed(2) + ")"
         : "none";
       updateOnlineLabels();
+      updateOnlinePhys(anc);
     }
     // 离线：古地名 / 今地名 的透明度分别随滑杆变化（未到达的站略暗）
     updateLabelOpacity();
+  }
+
+  var _physCache = null;
+  function updateOnlinePhys(anc) {
+    if (!onlineOK || !mLayers || !mLayers.phys) return;
+    var TMap = window.TMap;
+    if (!_physCache) {
+      var P = (window.JOURNEY_DATA || {}).phys;
+      if (!P) return;
+      _physCache = {
+        rivers: P.rivers.map(function (r, i) {
+          return { id: "r" + i, styleId: "river", paths: r.path.map(function (p) { return new TMap.LatLng(p[0], p[1]); }) };
+        }),
+        icons: P.mountains.map(function (m, i) {
+          return { id: "mi" + i, styleId: "mtn", position: new TMap.LatLng(m.lat, m.lng) };
+        }),
+        names: P.mountains.map(function (m, i) {
+          return { id: "mn" + i, styleId: "mn", position: new TMap.LatLng(m.lat, m.lng), content: m.name };
+        })
+      };
+    }
+    var on = anc > 0.08;
+    try {
+      mLayers.phys.setGeometries(on ? _physCache.rivers : []);
+      if (mLayers.mtnIcon) mLayers.mtnIcon.setGeometries(on ? _physCache.icons : []);
+      if (mLayers.mtnName) mLayers.mtnName.setGeometries(on ? _physCache.names : []);
+    } catch (e) {}
   }
   function updateLabelOpacity() {
     if (!scene) return;
@@ -1012,6 +1076,7 @@
       if (n.labM) n.labM.style.opacity = (n.single ? 0 : mod * reach).toFixed(2);
     });
     if (scene.refs) scene.refs.style.opacity = (0.35 + 0.65 * mod).toFixed(2);
+    if (scene.phys) scene.phys.style.opacity = (0.10 + 0.90 * anc).toFixed(2);
   }
   byId("jr-blend").addEventListener("input", function () {
     st.blend = parseInt(this.value, 10);
