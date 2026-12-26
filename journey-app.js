@@ -1163,10 +1163,13 @@
      模式 / 控件 / 快捷键
      ============================================================ */
   function switchMode(m) {
-    ["journey", "atlas"].forEach(function (x) { byId("jmode-" + x).classList.toggle("hidden", x !== m); });
+    var showMap = (m === "journey" || m === "slice" || m === "routes");
+    byId("jmode-journey").classList.toggle("hidden", !showMap);
+    byId("jmode-atlas").classList.toggle("hidden", m !== "atlas");
     $$(".res-tabs .tab[data-jmode]").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-jmode") === m); });
     if (m === "atlas") { renderAtlasEras(); renderAtlas(); }
     if (m === "journey") { setTimeout(onResize, 30); }
+    if (window.JourneyAlt && window.JourneyAlt.onMode) window.JourneyAlt.onMode(m);
   }
   $$(".res-tabs .tab[data-jmode]").forEach(function (t) {
     t.addEventListener("click", function () { switchMode(t.getAttribute("data-jmode")); });
@@ -1204,7 +1207,13 @@
       return;
     }
     if (ev.key === "/") { ev.preventDefault(); searchInput.focus(); }
-    else if (ev.key === "Tab") { ev.preventDefault(); switchMode(byId("jmode-journey").classList.contains("hidden") ? "journey" : "atlas"); }
+    else if (ev.key === "Tab") {
+      ev.preventDefault();
+      var order = ["journey", "slice", "routes", "atlas"];
+      var cur = ($$(".res-tabs .tab[data-jmode].active")[0] || {}).getAttribute
+        ? $$(".res-tabs .tab[data-jmode].active")[0].getAttribute("data-jmode") : "journey";
+      switchMode(order[(order.indexOf(cur) + 1) % order.length]);
+    }
     else if (ev.key === " ") { ev.preventDefault(); if (st.playing) pause(); else play(); }
     else if (ev.key === "ArrowRight") { ev.preventDefault(); nextStation(); }
     else if (ev.key === "ArrowLeft") { ev.preventDefault(); prevStation(); }
@@ -1240,8 +1249,9 @@
   else selectEra(figsOfEra("chunqiu").length ? "chunqiu" : (META[0] || {}).key);
   applyBlend();
 
-  // 首次进入稍作停顿后自动开演（可在中途点击暂停）
+  // 首次进入稍作停顿后自动开演（可在中途点击暂停；横切面/专题路线模式不触发）
   setTimeout(function () {
+    if (window.JourneyAlt && window.JourneyAlt.state.mode !== "journey") return;
     if (!st.playing && st.fig && st.k === 0) play();
   }, 800);
 
@@ -1253,6 +1263,14 @@
       var f = figures.filter(function (x) { return x.id === id; })[0];
       if (f) selectEra(f.era, f.id);
     },
-    play: play, pause: pause, next: nextStation, prev: prevStation, jump: jumpTo, mode: switchMode
+    play: play, pause: pause, next: nextStation, prev: prevStation, jump: jumpTo, mode: switchMode,
+    rebuildOnline: rebuildOnline, clearOnline: function () {
+      if (!onlineOK || !mLayers) return;
+      Object.keys(mLayers).forEach(function (k) {
+        var L = mLayers[k];
+        if (L && L.setGeometries) { try { L.setGeometries([]); } catch (e) {} }
+      });
+    }, getMap: function () { return map; }, isOnline: function () { return engine === "online" && onlineOK; },
+    getSvg: function () { return svgEl; }, setCamTarget: function (v) { camTarget = v; requestFrame(); }
   };
 })();

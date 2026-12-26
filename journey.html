@@ -90,6 +90,8 @@
 
 <nav class="tabs res-tabs" role="tablist">
   <button class="tab active" data-jmode="journey"><span class="tab-ico">◈</span> 一生行迹</button>
+  <button class="tab" data-jmode="slice"><span class="tab-ico">◷</span> 年份横切面</button>
+  <button class="tab" data-jmode="routes"><span class="tab-ico">⌁</span> 专题路线</button>
   <button class="tab" data-jmode="atlas"><span class="tab-ico">▦</span> 群像年表</button>
   <div class="tabs-spacer"></div>
   <div class="tabs-hint" id="jr-mode-hint">选一朝 → 点一人 → 看其一生如何走过山河 · <kbd>空格</kbd> 播放 · <kbd>←</kbd><kbd>→</kbd> 换站</div>
@@ -97,17 +99,26 @@
 
 <main class="res-main">
 
-  <!-- ================= 一生行迹 ================= -->
+  <!-- ================= 一生行迹 / 年份横切面 / 专题路线（共用一幅舆图） ================= -->
   <section id="jmode-journey" class="res-mode">
     <div class="jr-era-strip panel" id="jr-era-strip"></div>
+    <div class="jr-era-strip panel jr-alt-strip hidden" id="jr-alt-strip"></div>
 
     <div class="jr-layout">
-      <aside class="jr-rail panel">
+      <aside class="jr-rail panel" id="jr-rail-figs">
         <div class="jr-rail-head">
           <span id="jr-era-title">春秋</span>
           <small id="jr-era-sub">4 位关键人物</small>
         </div>
         <div class="jr-figs" id="jr-figs"></div>
+      </aside>
+
+      <aside class="jr-rail panel jr-alt-rail hidden" id="jr-alt-rail">
+        <div class="jr-rail-head">
+          <span id="jr-alt-rail-title">同载同城</span>
+          <small id="jr-alt-rail-sub"></small>
+        </div>
+        <div class="jr-alt-side" id="jr-alt-side"></div>
       </aside>
 
       <section class="jr-main panel">
@@ -161,7 +172,7 @@
           </div>
 
           <!-- 播放控制 -->
-          <div class="jr-playbar">
+          <div class="jr-playbar" id="jr-playbar">
             <button class="jr-ctl" id="jr-prev" title="上一站（←）">‹ 上站</button>
             <button class="btn-gold jr-play-btn" id="jr-play">▶ 播放一生</button>
             <button class="jr-ctl" id="jr-next" title="下一站（→）">下站 ›</button>
@@ -172,17 +183,50 @@
           </div>
 
           <div class="jr-stage-hint" id="jr-stage-hint">离线经纬星图（不绘行政边界）· 今地名取现代城市位置</div>
+
+          <!-- 年份横切面：年份浮头 / 城市浮卡 / 年份轴 -->
+          <div class="jr-slice-head hidden" id="jr-slice-head">
+            <div class="jr-slice-year" id="jr-slice-year">前 551 年</div>
+            <div class="jr-slice-stat" id="jr-slice-stat"></div>
+            <div class="jr-slice-mode" id="jr-slice-mode">
+              <button class="active" data-sm="alive">在世 · 最近可考</button>
+              <button data-sm="exact">仅当年确载</button>
+            </div>
+          </div>
+          <div class="jr-slice-city hidden" id="jr-slice-city"></div>
+          <div class="jr-slice-bar hidden" id="jr-slice-bar">
+            <button class="jr-ctl" id="jr-slice-prev" title="上一个有载年份">‹</button>
+            <button class="btn-gold jr-play-btn" id="jr-slice-play">▶ 时间推演</button>
+            <button class="jr-ctl" id="jr-slice-next" title="下一个有载年份">›</button>
+            <div class="jr-slice-track">
+              <div class="jr-slice-bands" id="jr-slice-bands"></div>
+              <input type="range" id="jr-slice-range" min="0" max="10" value="0" aria-label="年份横切面时间轴">
+              <div class="jr-slice-meets" id="jr-slice-meets"></div>
+            </div>
+            <button class="jr-ctl" id="jr-slice-meet-jump" title="跳到下一个同载同城年份">◈ 交汇</button>
+          </div>
+
+          <!-- 专题路线：题目浮头 / 路线浮卡 -->
+          <div class="jr-slice-head hidden" id="jr-routes-head">
+            <div class="jr-slice-year" id="jr-routes-name">丝绸之路</div>
+            <div class="jr-slice-stat" id="jr-routes-stat"></div>
+          </div>
+          <div class="jr-slice-city hidden" id="jr-routes-card"></div>
         </div>
 
         <!-- 站点时间轴 -->
-        <div class="jr-timeline-wrap">
+        <div class="jr-timeline-wrap" id="jr-timeline-wrap">
           <div class="jr-timeline" id="jr-timeline"></div>
+        </div>
+        <!-- 横切面 / 专题路线底部列表 -->
+        <div class="jr-timeline-wrap jr-alt-list hidden" id="jr-alt-list-wrap">
+          <div class="jr-alt-list" id="jr-alt-list"></div>
         </div>
       </section>
     </div>
 
     <!-- 人物小传 + 古今地名对照 -->
-    <div class="jr-bio panel">
+    <div class="jr-bio panel" id="jr-bio">
       <div class="jr-bio-left">
         <div class="jr-bio-kicker">BIOGRAPHY · 人物小传</div>
         <h3 id="jr-bio-name">孔子</h3>
@@ -219,5 +263,6 @@
 </main>
 
 <script src="journey-app.js"></script>
+<script src="journey-alt.js"></script>
 </body>
 </html>
