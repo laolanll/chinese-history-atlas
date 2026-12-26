@@ -60,22 +60,33 @@
 
 .jr-stage {
   position: relative; height: 620px; overflow: hidden;
-  background: linear-gradient(165deg, #141821, #0d1015 60%, #10141a);
+  background: linear-gradient(165deg, #101f2c, #0b1822 60%, #102432);
   transition: background .4s;
 }
-body.light .jr-stage { background: linear-gradient(165deg, #f6f1e5, #ece4d3 60%, #f1eadb); }
-.jr-stage.anc { background: linear-gradient(160deg, #e9dcc0, #d8c8a6 55%, #e3d5b8); }
-body.light .jr-stage.anc { background: linear-gradient(160deg, #efe3c8, #e0d0ae 55%, #e9dabc); }
+body.light .jr-stage { background: linear-gradient(165deg, #edf4f7, #e0ecf2 60%, #e9f2f4); }
+/* 青绿淡彩古舆图（深色 / 浅色两套，均非黄褐宣纸） */
+.jr-stage.anc {
+  background:
+    radial-gradient(46% 38% at 22% 26%, rgba(64,158,142,.28), transparent 78%),
+    radial-gradient(42% 34% at 78% 74%, rgba(40,110,148,.26), transparent 78%),
+    linear-gradient(158deg, #10343c, #17494a 48%, #1e5043);
+}
+body.light .jr-stage.anc {
+  background:
+    radial-gradient(52% 42% at 22% 24%, rgba(96,178,146,.26), transparent 78%),
+    radial-gradient(46% 36% at 80% 78%, rgba(68,140,178,.22), transparent 78%),
+    linear-gradient(158deg, #e5f2e8, #d5e9df 50%, #e6f1e6);
+}
 .jr-map-canvas { position: absolute; inset: 0; width: 100%; height: 100%; transition: filter .3s; }
 .jr-ink {
   position: absolute; inset: 0; z-index: 5; pointer-events: none; opacity: 0;
   transition: opacity .25s;
   background:
-    radial-gradient(58% 44% at 16% 20%, rgba(116,84,34,.30), transparent 72%),
-    radial-gradient(50% 40% at 84% 80%, rgba(116,84,34,.24), transparent 72%),
-    radial-gradient(72% 58% at 52% 46%, rgba(248,232,190,.16), transparent 76%),
-    repeating-linear-gradient(92deg, rgba(88,66,36,.06) 0 2px, transparent 2px 7px),
-    repeating-linear-gradient(3deg, rgba(88,66,36,.05) 0 3px, transparent 3px 10px);
+    radial-gradient(58% 44% at 16% 20%, rgba(46,132,116,.34), transparent 72%),
+    radial-gradient(50% 40% at 84% 80%, rgba(36,104,146,.30), transparent 72%),
+    radial-gradient(72% 58% at 52% 46%, rgba(142,214,190,.14), transparent 76%),
+    repeating-linear-gradient(92deg, rgba(120,190,172,.06) 0 2px, transparent 2px 7px),
+    repeating-linear-gradient(3deg, rgba(120,190,172,.05) 0 3px, transparent 3px 10px);
   mix-blend-mode: soft-light;
 }
 body.light .jr-ink { mix-blend-mode: multiply; }
@@ -117,26 +128,46 @@ body.light .jr-svg .jr-dist-txt { stroke: rgba(250,246,236,.9); fill: #6b5b3e; }
 body.light .jr-svg .jr-dist.passed .jr-dist-txt,
 body.light .jr-svg .jr-dist.cur .jr-dist-txt { fill: #8a5b12; stroke: rgba(250,246,236,.95); }
 
-/* 古舆图模式：整幅转为宣纸水墨配色 */
-.jr-stage.anc .jr-svg .jr-grid-line { stroke: rgba(96,70,32,.34); }
-.jr-stage.anc .jr-svg .jr-grid-text { fill: #7a6440; }
-.jr-stage.anc .jr-svg .jr-ref-dot { fill: #7a6440; opacity: .5; }
-.jr-stage.anc .jr-svg .jr-ref-name { fill: #6b5636; opacity: .72; }
-.jr-stage.anc .jr-svg .jr-plan { stroke: #8a6b34; stroke-opacity: .55; }
-.jr-stage.anc .jr-svg .jr-done { stroke: #9c6f1e; }
-.jr-stage.anc .jr-svg .jr-done-soft { stroke: #b8892c; stroke-opacity: .18; }
-.jr-stage.anc .jr-svg .jr-node-dot { fill: #f6ecd5; stroke: #8a5b12; }
-.jr-stage.anc .jr-svg .jr-node.visited .jr-node-dot { fill: #9c6f1e; stroke: #5a3a0a; }
-.jr-stage.anc .jr-svg .jr-node.cur .jr-node-dot { fill: #8e2a20; stroke: #fff7e2; }
-.jr-stage.anc .jr-svg .jr-node-ring { stroke: #9c6f1e; }
-.jr-stage.anc .jr-svg .jr-node-label { fill: #5a3a0a; stroke: rgba(255,250,235,.82); }
-.jr-stage.anc .jr-svg .jr-node-modern { fill: #1d4f7a; stroke: rgba(255,250,235,.82); }
-.jr-stage.anc .jr-svg .jr-comet-core { fill: #8e2a20; }
-.jr-stage.anc .jr-svg .jr-comet-halo { fill: rgba(178,68,44,.2); }
-.jr-stage.anc .jr-svg .jr-dist-bg { fill: rgba(248,239,217,.86); stroke: rgba(138,107,52,.55); }
-.jr-stage.anc .jr-svg .jr-dist-txt { fill: #6b4e20; stroke: rgba(255,250,235,.9); }
-.jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-bg { fill: rgba(246,228,186,.95); stroke: #9c6f1e; }
-.jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-txt { fill: #7a3b12; }
+/* 青绿淡彩古舆图：石绿 / 石青 / 朱砂配色（深色主题） */
+.jr-stage.anc .jr-svg .jr-grid-line { stroke: rgba(128,204,188,.28); }
+.jr-stage.anc .jr-svg .jr-grid-text { fill: #8fc2b6; }
+.jr-stage.anc .jr-svg .jr-ref-dot { fill: #8fc2b6; opacity: .55; }
+.jr-stage.anc .jr-svg .jr-ref-name { fill: #a9d3c7; opacity: .76; }
+.jr-stage.anc .jr-svg .jr-plan { stroke: #78b9a8; stroke-opacity: .55; }
+.jr-stage.anc .jr-svg .jr-done { stroke: #ffd98a; }
+.jr-stage.anc .jr-svg .jr-done-soft { stroke: #ffd98a; stroke-opacity: .18; }
+.jr-stage.anc .jr-svg .jr-node-dot { fill: #eafaf4; stroke: #7fd6c0; }
+.jr-stage.anc .jr-svg .jr-node.visited .jr-node-dot { fill: #5fcfb0; stroke: #d8fff0; }
+.jr-stage.anc .jr-svg .jr-node.cur .jr-node-dot { fill: #ff7a5c; stroke: #fff4e8; }
+.jr-stage.anc .jr-svg .jr-node-ring { stroke: #5fcfb0; }
+.jr-stage.anc .jr-svg .jr-node-label { fill: #f2fbf5; stroke: rgba(10,32,34,.78); }
+.jr-stage.anc .jr-svg .jr-node-modern { fill: #a6d4ff; stroke: rgba(10,32,34,.78); }
+.jr-stage.anc .jr-svg .jr-comet-core { fill: #ff8b6b; }
+.jr-stage.anc .jr-svg .jr-comet-halo { fill: rgba(255,122,92,.22); }
+.jr-stage.anc .jr-svg .jr-dist-bg { fill: rgba(14,42,44,.84); stroke: rgba(127,214,192,.5); }
+.jr-stage.anc .jr-svg .jr-dist-txt { fill: #c6eee2; stroke: rgba(10,32,34,.7); }
+.jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-bg { fill: rgba(92,36,24,.9); stroke: #ff9b7a; }
+.jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-txt { fill: #ffe5d9; }
+/* 青绿淡彩古舆图（浅色主题） */
+body.light .jr-stage.anc .jr-svg .jr-grid-line { stroke: rgba(42,112,98,.24); }
+body.light .jr-stage.anc .jr-svg .jr-grid-text { fill: #4b7d70; }
+body.light .jr-stage.anc .jr-svg .jr-ref-dot { fill: #4b7d70; opacity: .5; }
+body.light .jr-stage.anc .jr-svg .jr-ref-name { fill: #3f6b60; opacity: .75; }
+body.light .jr-stage.anc .jr-svg .jr-plan { stroke: #3f8a78; stroke-opacity: .55; }
+body.light .jr-stage.anc .jr-svg .jr-done { stroke: #b4472e; }
+body.light .jr-stage.anc .jr-svg .jr-done-soft { stroke: #d4785e; stroke-opacity: .18; }
+body.light .jr-stage.anc .jr-svg .jr-node-dot { fill: #f7fcf8; stroke: #2c7d6b; }
+body.light .jr-stage.anc .jr-svg .jr-node.visited .jr-node-dot { fill: #2c7d6b; stroke: #e6f5ee; }
+body.light .jr-stage.anc .jr-svg .jr-node.cur .jr-node-dot { fill: #b8432e; stroke: #fff; }
+body.light .jr-stage.anc .jr-svg .jr-node-ring { stroke: #2c7d6b; }
+body.light .jr-stage.anc .jr-svg .jr-node-label { fill: #1b4f48; stroke: rgba(255,255,255,.9); }
+body.light .jr-stage.anc .jr-svg .jr-node-modern { fill: #1d5c8a; stroke: rgba(255,255,255,.9); }
+body.light .jr-stage.anc .jr-svg .jr-comet-core { fill: #b8432e; }
+body.light .jr-stage.anc .jr-svg .jr-comet-halo { fill: rgba(184,67,46,.2); }
+body.light .jr-stage.anc .jr-svg .jr-dist-bg { fill: rgba(246,252,248,.9); stroke: rgba(44,125,107,.5); }
+body.light .jr-stage.anc .jr-svg .jr-dist-txt { fill: #245a52; stroke: rgba(255,255,255,.9); }
+body.light .jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-bg { fill: rgba(255,238,230,.96); stroke: #b8432e; }
+body.light .jr-stage.anc .jr-svg .jr-dist.cur .jr-dist-txt { fill: #9a3520; }
 
 /* ---------- 古今叠合滑杆 ---------- */
 .jr-blend {

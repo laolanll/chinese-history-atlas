@@ -105,14 +105,17 @@
     if (engine === "online" && onlineOK && mLayers && mLayers.dist) updateOnlineDists();
   }
 
-  /* ---------- 引擎检测 ---------- */
+  /* ---------- 引擎检测：WorkBuddy 代理 / 自备 Key / 离线彩色舆图 ---------- */
   var proxy = (window._TMapSecurityConfig && window._TMapSecurityConfig.serviceHost) || "";
-  var engine = (proxy.indexOf("__WB_HTTP_PORT__") < 0 && typeof window.TMap !== "undefined") ? "online" : "star";
-  byId("jr-engine-badge").textContent = engine === "online" ? "合规在线底图 · GCJ-02" : "离线经纬星图模式";
+  var hasProxy = !!proxy && proxy.indexOf("__WB_HTTP_PORT__") < 0;
+  var userKey = window.JR_TMAP_KEY || "";
+  var hasUserKey = !!userKey && userKey.indexOf("Please apply for your own key") < 0;
+  var engine = ((hasProxy || hasUserKey) && typeof window.TMap !== "undefined") ? "online" : "star";
+  byId("jr-engine-badge").textContent = engine === "online" ? "合规在线底图 · GCJ-02" : "离线彩色舆图模式";
   byId("jr-engine-badge").className = "ge-badge " + (engine === "online" ? "online" : "offline");
   var HINT = {
-    online: { anc: "在线合规底图 · 拖动滑杆叠合古今 · 滚轮缩放", mod: "现代地图 · 只标今天的地名 · 滚轮缩放" },
-    star: { anc: "离线经纬星图（不绘行政边界）· 浅点为今城市参照 · 在 WorkBuddy 预览中可加载合规底图", mod: "离线经纬星图 · 现代人物只标今地名（不绘行政边界）" }
+    online: { anc: "青绿古舆图 ↔ 现代地图 · 拖动滑杆叠合古今 · 滚轮缩放", mod: "现代彩色地图 · 只标今天的地名 · 滚轮缩放" },
+    star: { anc: "青绿古舆图 ↔ 现代参照（不绘行政边界）· 浅点为今城市 · WorkBuddy 预览可加载免费合规底图", mod: "现代参照图 · 只标今地名（不绘行政边界）" }
   };
   byId("jr-stage-hint").textContent = HINT[engine === "online" ? "online" : "star"].anc;
 
@@ -989,8 +992,9 @@
 
     var mc = byId("jr-map-canvas");
     if (engine === "online") {
+      // 古舆图端：青绿淡彩（石青石绿），不再用 sepia 发黄；今地图端：原色现代底图
       mc.style.filter = anc > 0.02
-        ? "sepia(" + (0.72 * anc).toFixed(2) + ") saturate(" + (1 - 0.28 * anc).toFixed(2) + ") contrast(" + (1 + 0.05 * anc).toFixed(2) + ") brightness(" + (1 + 0.03 * anc).toFixed(2) + ")"
+        ? "sepia(" + (0.42 * anc).toFixed(2) + ") hue-rotate(" + (112 * anc).toFixed(0) + "deg) saturate(" + (1 + 0.45 * anc).toFixed(2) + ") contrast(" + (1 + 0.06 * anc).toFixed(2) + ")"
         : "none";
       updateOnlineLabels();
     }

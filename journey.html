@@ -8,13 +8,34 @@
 <link rel="stylesheet" href="resources.css">
 <link rel="stylesheet" href="geo.css">
 <link rel="stylesheet" href="journey.css">
-<!-- 腾讯地图 GL JS：默认代理模式，前端不携带任何 Key，占位符由 WorkBuddy 运行时替换 -->
+<!-- 腾讯地图 GL JS：WorkBuddy 预览走本地代理（前端零 Key）；独立部署可填自行申请的 Key -->
 <script type="text/javascript">
   window._TMapSecurityConfig = {
     serviceHost: 'http://127.0.0.1:__WB_HTTP_PORT__/_TMapService/_wbt/__WB_TMAP_SECRET__'
   };
+  // 独立部署（GitHub Pages 等）若需加载免费合规底图，可在腾讯位置服务开放平台
+  // https://lbs.qq.com/dev/console/key/manage 免费申请个人 Key 并替换下方占位符（建议配置 Referer 白名单）
+  // 不填也不影响使用：WorkBuddy 预览走本地代理免 Key，独立部署自动显示离线彩色舆图
+  window.JR_TMAP_KEY = "Please apply for your own key at the Tencent Location Service Open Platform and replace this placeholder";
+  (function () {
+    var proxyLive = window._TMapSecurityConfig.serviceHost.indexOf("__WB_HTTP_PORT__") < 0;
+    var keyLive = window.JR_TMAP_KEY.indexOf("Please apply for your own key") < 0;
+    if (!proxyLive) {
+      delete window._TMapSecurityConfig;
+      if (keyLive) {
+        var s = document.createElement("script");
+        s.src = "https://map.qq.com/api/gljs?v=1.exp&key=" + encodeURIComponent(window.JR_TMAP_KEY);
+        s.async = false;
+        document.head.appendChild(s);
+        return;
+      }
+    }
+    var s0 = document.createElement("script");
+    s0.src = "https://map.qq.com/api/gljs?v=1.exp";
+    s0.async = false;
+    document.head.appendChild(s0);
+  })();
 </script>
-<script src="https://map.qq.com/api/gljs?v=1.exp"></script>
 <script src="data.js"></script>
 <script src="eras.js"></script>
 <script src="geo-data.js"></script>
@@ -105,12 +126,12 @@
           <div class="jr-ink" id="jr-ink"></div>
           <svg id="jr-svg" class="jr-svg hidden" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"></svg>
 
-          <!-- 古今叠合滑杆 -->
-          <div class="jr-blend" id="jr-blend-wrap" title="拖动可在古舆图与今地图之间叠合">
+          <!-- 古今叠合滑杆：青绿古舆图 ↔ 现代彩色地图 -->
+          <div class="jr-blend" id="jr-blend-wrap" title="拖动可在青绿古舆图与现代地图之间叠合">
             <div class="jr-blend-top">
-              <span class="jr-blend-name">古舆图</span>
+              <span class="jr-blend-name">青绿古舆图</span>
               <em id="jr-blend-label">古今双标</em>
-              <span class="jr-blend-name">今地图</span>
+              <span class="jr-blend-name">现代地图</span>
             </div>
             <input type="range" id="jr-blend" min="0" max="100" value="55" aria-label="古今叠合程度">
             <div class="jr-blend-ticks"><i>古地名</i><i>叠加</i><i>今地名</i></div>
