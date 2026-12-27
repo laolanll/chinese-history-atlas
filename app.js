@@ -949,11 +949,17 @@
       (e.effect.length ? '<span class="arrow">→</span>' + e.effect.map(function (t) { return '<span class="node" data-event="' + esc(t) + '">' + esc(t) + '</span>'; }).join('<span class="arrow">→</span>') : '') +
       '</div></div>' +
       '<div class="dw-sec"><h4>关键人物</h4><div class="dw-chain">' +
-      (e.people || []).map(function (p) { return '<span class="node" data-person="' + esc(p) + '">' + esc(p) + '</span>'; }).join("") +
+      (e.people || []).map(function (p) {
+        var pu = window.NavHub ? window.NavHub.personUrl(p) : "";
+        return pu ? '<a class="jr-xlink" href="' + esc(pu) + '" title="去人物行迹看一生">' + esc(p) + ' ↗</a>' :
+          '<span class="node" data-person="' + esc(p) + '">' + esc(p) + '</span>';
+      }).join("") +
       '</div></div>' +
       (e.idioms && e.idioms.length ? '<div class="dw-sec"><h4>成语典故</h4><div class="dw-idioms">' +
         e.idioms.map(function (i) { return '<span>' + esc(i) + '</span>'; }).join("") + '</div></div>' : '') +
       '<div class="dw-sec"><h4>一句话记忆</h4><div class="dw-hook">' + esc(e.hook) + '</div></div>' +
+      (window.NavHub ? '<div class="dw-sec"><h4>跨页追溯</h4><div class="dw-chain" style="flex-wrap:wrap">' +
+        window.NavHub.eventLinks({ uid: currentEra + "-" + e.id, year: e.year }) + '</div></div>' : '') +
       '<div class="dw-source">史料出处：' + esc(e.source) + '</div>';
     byId("drawer-content").innerHTML = html;
     byId("drawer").classList.remove("hidden");

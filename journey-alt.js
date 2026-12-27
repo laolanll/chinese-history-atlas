@@ -420,6 +420,26 @@
           (same ? '<div class="alt-meet-a">古 ' + esc(a0) + "</div>" : "") + "</button>";
       });
     }
+    /* 事件锚点：当年天下大事（接 eras.js 全史事件） */
+    var NH = window.NavHub;
+    if (NH) {
+      var evs = NH.eventsAtYear(y), exactEv = evs.length > 0;
+      if (!exactEv) evs = NH.eventsNearYear(y, 4).slice(0, 4);
+      else evs = evs.slice(0, 8);
+      h += '<div class="alt-side-head">当年天下 <small>' +
+        (exactEv ? yearLong(y) + " · " + evs.length + " 件" : "近邻 ±4 年 · " + evs.length + " 件") + "</small></div>";
+      if (!evs.length) h += '<div class="alt-empty">该年附近暂无收录史事。</div>';
+      evs.forEach(function (e) {
+        var off = e.year - y;
+        h += '<div class="alt-event-card" data-ev="' + esc(e.uid) + '">' +
+          '<div class="alt-ev-top" data-ev-toggle="' + esc(e.uid) + '" title="点击展开历史意义"><b>' + esc(e.title) + '</b>' +
+          '<span class="alt-ev-y">' + esc(yearShort(e.year)) + (off ? (off > 0 ? " 后" : " 前") + Math.abs(off) + " 年" : "") + '</span></div>' +
+          '<div class="alt-ev-sub">' + esc(e.era) + (e.location ? " · " + esc(e.location) : "") + "</div>" +
+          '<div class="alt-ev-links">' + NH.eventLinks(e) + "</div>" +
+          '<div class="alt-event-detail hidden">' + esc(e.significance || e.hook || "") +
+          '<div class="alt-ev-src">史料出处：' + esc(e.source || "见本传") + "</div></div></div>";
+      });
+    }
     var near = meetYears.filter(function (m) { return m.y >= y - 120 && m.y <= y + 120 && m.y !== y; }).slice(0, 12);
     h += '<div class="alt-side-head">前后交汇年份 <small>点击直达</small></div><div class="alt-year-chips">';
     near.forEach(function (m) {
@@ -470,6 +490,13 @@
     $$("[data-pf]", list).forEach(function (el) {
       el.addEventListener("click", function () {
         if (el.getAttribute("data-pc")) showCityCard(el.getAttribute("data-pc"), clusters, meets, y);
+      });
+    });
+    $$("[data-ev-toggle]", side).forEach(function (el) {
+      el.addEventListener("click", function () {
+        var card = el.closest(".alt-event-card");
+        var d = card && card.querySelector(".alt-event-detail");
+        if (d) d.classList.toggle("hidden");
       });
     });
     $$("[data-goto-fig]", byId("jr-slice-city")).forEach(function (el) {
@@ -771,7 +798,7 @@
       box.innerHTML = '<span class="tool-label">专题</span>' + ROUTES.map(function (r) {
         return '<button class="chip' + (r.id === st.routeId ? " active" : "") + '" data-route="' + r.id + '">' +
           esc(r.name) + "<small>" + r.people.length + "</small></button>";
-      }).join("") + '<span class="tool-label" style="margin-left:auto">用现有 1116 站重组 · 不新增推定行迹</span>';
+      }).join("") + '<span class="tool-label" style="margin-left:auto">用现有可考站点重组 · 不新增推定行迹</span>';
       $$("[data-route]", box).forEach(function (el) {
         el.addEventListener("click", function () {
           st.routeId = el.getAttribute("data-route");

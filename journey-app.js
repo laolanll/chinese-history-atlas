@@ -72,12 +72,25 @@
       sp.phaseIdx = pi;
       sp.phase = phases[pi] ? phases[pi].name : "";
       sp.phaseStart = phases[pi] ? phases[pi].at === i : false;
+      // 证据分级：A=逐站明载出处；B=本传编年可考（无逐站注）
+      sp.grade = sp.src ? "A" : "B";
+      sp.stay = i < steps.length - 1 ? Math.max(0, steps[i + 1].y - sp.y) : 0;
     });
-    var segKm = [];
-    for (var i = 0; i < steps.length - 1; i++) segKm.push(havKm(steps[i], steps[i + 1]));
+    var segKm = [], segKind = [];
+    for (var i = 0; i < steps.length - 1; i++) {
+      var km = havKm(steps[i], steps[i + 1]);
+      var gap = steps[i + 1].y - steps[i].y;
+      segKm.push(km);
+      // 区间走向示意：相邻记载间隔 ≥15 年或跨距 ≥1200 km，中间行程无逐程实录
+      segKind.push(gap >= 15 || km >= 1200 ? "sketch" : "direct");
+    }
+    var ev = { A: 0, B: 0, sketch: 0 };
+    steps.forEach(function (sp) { ev[sp.grade]++; });
+    segKind.forEach(function (k) { if (k === "sketch") ev.sketch++; });
     return {
       id: f.id, era: f.era, name: f.name, g: f.g || f.name.slice(0, 1), born: f.born, died: f.died,
-      title: f.title, sum: f.sum, steps: steps, segKm: segKm, _i: fi, modern: modern,
+      title: f.title, sum: f.sum, steps: steps, segKm: segKm, segKind: segKind, evidence: ev,
+      _i: fi, modern: modern,
       deep: phases.length > 0, phases: phases, source: f.source || "",
       eraName: pack.name || f.era, color: pack.color || "#d4af5f"
     };
@@ -93,16 +106,34 @@
   /* ---------- 状态 ---------- */
   var st = {
     era: null, fig: null, k: 0, t: 0, phase: "hold", holdLeft: 0,
-    playing: false, speed: 1, blend: 55, userPan: false, showDist: true,
+    playing: false, speed: 1, blend: 55, userPan: false, showDist: true, showEv: true,
     atlasEra: "", _segDur: 1600
   };
-  // 里程开关状态（记忆到 localStorage，默认开启）
+  // 里程 / 可信度开关状态（记忆到 localStorage，默认开启）
   try { if (localStorage.getItem("hy-jr-dist") === "0") st.showDist = false; } catch (e) {}
+  try { if (localStorage.getItem("hy-jr-ev") === "0") st.showEv = false; } catch (e) {}
   function syncDistToggle() {
     document.body.classList.toggle("jr-hide-dist", !st.showDist);
     var b = byId("jr-dist-toggle");
     if (b) { b.classList.toggle("active", st.showDist); b.textContent = st.showDist ? "⇢ 里程" : "⇢ 里程已隐"; }
     if (engine === "online" && onlineOK && mLayers && mLayers.dist) updateOnlineDists();
+  }
+  function syncEvToggle() {
+    document.body.classList.toggle("jr-hide-ev", !st.showEv);
+    var b = byId("jr-ev-toggle");
+    if (b) { b.classList.toggle("active", st.showEv); b.textContent = st.showEv ? "◈ 可信度" : "◈ 可信度隐"; }
+    renderEvidenceLegend();
+  }
+  function renderEvidenceLegend() {
+    var el = byId("jr-ev-legend");
+    if (!el || !st.fig) return;
+    var ev = st.fig.evidence;
+    if (!st.showEv) { el.innerHTML = '<span class="jr-ev-off">可信度分级已隐藏 · 点顶部「◈ 可信度」开启</span>'; return; }
+    el.innerHTML =
+      '<span><i class="ev-dot a"></i>A 逐站明载 ' + ev.A + '</span>' +
+      '<span><i class="ev-dot b"></i>B 本传编年 ' + ev.B + '</span>' +
+      '<span><i class="ev-dash"></i>区间走向示意 ' + ev.sketch + ' 段</span>' +
+      '<small>光晕大小＝停留年数；虚线仅表示两站间无逐程实录，不代表站点为推定</small>';
   }
 
   /* ---------- 引擎检测：WorkBuddy 代理 / 自备 Key / 离线彩色舆图 ---------- */
@@ -240,6 +271,7 @@
       el.addEventListener("click", function () { jumpTo(parseInt(el.getAttribute("data-pair"), 10)); });
     });
     renderSources(f);
+    renderEvidenceLegend();
   }
   function renderSources(f) {
     var box = byId("jr-sources");
@@ -491,6 +523,15 @@
     s += '<path class="jr-plan" d="' + d + '" stroke-dasharray="4 9"/>';
     s += '<path class="jr-done-soft" id="jr-done-soft" d="' + d + '" stroke-dasharray="' + total.toFixed(1) + " " + total.toFixed(1) + '" stroke-dashoffset="' + total.toFixed(1) + '"/>';
     s += '<path class="jr-done" id="jr-done" d="' + d + '" stroke-dasharray="' + total.toFixed(1) + " " + total.toFixed(1) + '" stroke-dashoffset="' + total.toFixed(1) + '"/>';
+    // 可信度分级：区间走向示意段（相邻记载间隔 ≥15 年或跨距 ≥1200 km）以虚线覆盖
+    s += '<g class="jr-inferred" id="jr-inferred">';
+    (f.segKind || []).forEach(function (kd, i) {
+      if (kd !== "sketch") return;
+      var a = pts[i], b = pts[i + 1];
+      s += '<line class="jr-inferred-seg" x1="' + a.x.toFixed(1) + '" y1="' + a.y.toFixed(1) +
+        '" x2="' + b.x.toFixed(1) + '" y2="' + b.y.toFixed(1) + '" stroke-dasharray="5 6"/>';
+    });
+    s += "</g>";
     // 段间直线距离胶囊（每段中点，沿法线轻度偏移避让）
     s += '<g id="jr-dists">';
     for (var si = 0; si < f.steps.length - 1; si++) {
@@ -519,7 +560,8 @@
           if (tj === singleText && Math.abs(pj.lat - sp.lat) < 0.08 && Math.abs(pj.lng - sp.lng) < 0.08) { dupLabel = true; break; }
         }
       }
-      s += '<g class="jr-node hollow" data-node="' + i + '" data-x="' + q.x.toFixed(1) + '" data-y="' + q.y.toFixed(1) + '">' +
+      s += '<g class="jr-node hollow grade-' + sp.grade + '" data-node="' + i + '" data-x="' + q.x.toFixed(1) + '" data-y="' + q.y.toFixed(1) + '">' +
+        '<circle class="jr-node-halo" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (7 + Math.min(8, sp.stay * 0.45)).toFixed(1) + '"/>' +
         '<circle class="jr-node-ring" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="7"/>' +
         '<circle class="jr-node-dot" cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="3.4"/>' +
         (dupLabel ? "" : '<text class="jr-node-label jr-lab-a" x="' + q.x.toFixed(1) + '" y="' + (q.y - 10).toFixed(1) + '" font-size="13">' + esc(single ? singleText : sp.a) + "</text>") +
@@ -543,6 +585,8 @@
           g: g,
           x: parseFloat(g.getAttribute("data-x")), y: parseFloat(g.getAttribute("data-y")),
           ring: g.querySelector(".jr-node-ring"), dot: g.querySelector(".jr-node-dot"),
+          halo: g.querySelector(".jr-node-halo"), stay: f.steps[i].stay || 0,
+          grade: f.steps[i].grade || "B",
           labA: g.querySelector(".jr-lab-a"), labM: g.querySelector(".jr-lab-m"),
           single: !g.querySelector(".jr-lab-m")
         };
@@ -614,6 +658,7 @@
     scene.nodes.forEach(function (n) {
       if (n.dot) n.dot.setAttribute("r", (u * 3.4).toFixed(2));
       if (n.ring) n.ring.setAttribute("r", (u * 7).toFixed(2));
+      if (n.halo) n.halo.setAttribute("r", (u * (7.5 + Math.min(9, n.stay * 0.3))).toFixed(2));
       if (n.labA) {
         n.labA.setAttribute("font-size", fa.toFixed(2));
         n.labA.setAttribute("stroke-width", (u * 2.2).toFixed(2)); n.labA.style.letterSpacing = (u * 1.6).toFixed(2) + "px";
@@ -1199,7 +1244,14 @@
     try { localStorage.setItem("hy-jr-dist", st.showDist ? "1" : "0"); } catch (e) {}
     syncDistToggle();
   });
+  var evBtn = byId("jr-ev-toggle");
+  if (evBtn) evBtn.addEventListener("click", function () {
+    st.showEv = !st.showEv;
+    try { localStorage.setItem("hy-jr-ev", st.showEv ? "1" : "0"); } catch (e) {}
+    syncEvToggle();
+  });
   syncDistToggle();
+  syncEvToggle();
 
   document.addEventListener("keydown", function (ev) {
     if (/INPUT|TEXTAREA/.test(ev.target.tagName)) {

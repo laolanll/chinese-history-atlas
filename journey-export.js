@@ -76,7 +76,7 @@
       c.totalStops = f.steps.length;
       c.note = "站间里程为球面大圆直线距离，非实际道路里程；古今地名对照以今城市坐标定位。";
       c.rows = f.steps.map(function (s, i) {
-        return [i + 1, yearLong(s.y), f.modern ? "—" : s.a, s.b, s.title, i ? fmtKm(f.segKm[i - 1]) : "起点", s.src || "—"];
+        return [i + 1, yearLong(s.y), f.modern ? "—" : s.a, s.b, s.title, i ? fmtKm(f.segKm[i - 1]) : "起点", s.src || "—", s.grade || "B"];
       });
       c.extra = { fig: f, phases: f.phases || [], source: f.source || "", modern: f.modern };
     }
@@ -225,7 +225,9 @@
       "| 行迹站点 | " + f.steps.length + " 站 |\n" +
       "| 累计直线距离 | " + c.totalKm.toLocaleString("zh-CN") + " km |\n" +
       "| 标注方式 | " + (f.modern ? "现代 · 只标今天的地名" : "古今地名并标") + " |\n" +
-      "| 精编程度 | " + (f.deep ? "精编（逐站史料出处与人生阶段）" : "基础行迹") + " |\n\n";
+      "| 精编程度 | " + (f.deep ? "精编（逐站史料出处与人生阶段）" : "基础行迹") + " |\n" +
+      "| 证据分级 | A 逐站明载 " + (f.evidence ? f.evidence.A : 0) + " 站 · B 本传编年 " +
+        (f.evidence ? f.evidence.B : 0) + " 站 · 区间走向示意 " + (f.evidence ? f.evidence.sketch : 0) + " 段 |\n\n";
 
     if (c.extra.phases.length) {
       md += "## 人生阶段\n\n";
@@ -240,14 +242,15 @@
 
     md += "## 一生行迹\n\n";
     md += (f.modern
-      ? "| # | 年份 | 今地名 | 站题 | 事迹 | 距上站 | 史料出处 |\n| --- | --- | --- | --- | --- | --- | --- |\n"
-      : "| # | 年份 | 古地名 | 今地名 | 站题 | 事迹 | 距上站 | 史料出处 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n");
+      ? "| # | 年份 | 今地名 | 站题 | 事迹 | 距上站 | 史料出处 | 证据 |\n| --- | --- | --- | --- | --- | --- | --- | --- |\n"
+      : "| # | 年份 | 古地名 | 今地名 | 站题 | 事迹 | 距上站 | 史料出处 | 证据 |\n| --- | --- | --- | --- | --- | --- | --- | --- | --- |\n");
     f.steps.forEach(function (s, i) {
-      var dist = i ? fmtKm(f.segKm[i - 1]) : "起点";
+      var dist = i ? fmtKm(f.segKm[i - 1]) + ((f.segKind && f.segKind[i - 1] === "sketch") ? "（区间示意）" : "") : "起点";
       var row = [i + 1, yearLong(s.y)];
       if (!f.modern) row.push(s.same ? "—" : s.a);
       row.push(s.b);
-      row.push(s.title || "—", s.text || "—", dist, s.src || "—");
+      row.push(s.title || "—", s.text || "—", dist, s.src || "—",
+        (s.grade === "A" ? "A 逐站明载" : "B 本传编年") + (s.stay ? " · 停留约 " + s.stay + " 年" : ""));
       md += "| " + row.map(cell).join(" | ") + " |\n";
     });
 
@@ -476,6 +479,15 @@
       a('<path d="' + d + '" fill="none" stroke="' + color + '" stroke-opacity="' + (p.core ? ".9" : ".42") +
         '" stroke-width="' + (p.core ? "3" : "1.6") + '" stroke-linecap="round" stroke-linejoin="round"' +
         (p.core ? "" : ' stroke-dasharray="5 5"') + "/>");
+      /* 可信度：区间走向示意段叠加虚线 */
+      if (c.mode === "journey" && p.core && p.f && p.f.segKind) {
+        p.f.segKind.forEach(function (kd, i) {
+          if (kd !== "sketch") return;
+          var q0 = pts[i], q1 = pts[i + 1];
+          a('<line x1="' + q0.x.toFixed(1) + '" y1="' + q0.y.toFixed(1) + '" x2="' + q1.x.toFixed(1) +
+            '" y2="' + q1.y.toFixed(1) + '" stroke="' + P.red + '" stroke-opacity=".85" stroke-width="2.6" stroke-dasharray="5 6"/>');
+        });
+      }
       /* 距离胶囊 */
       if (c.mode === "journey" && p === c.people[0]) {
         for (var i = 0; i < st.length - 1; i++) {
@@ -504,7 +516,8 @@
         var core = !!p.core;
         var r = c.mode === "journey" ? (i === 0 || i === p.steps.length - 1 ? 6.5 : 5) : (core ? 4.5 : 3);
         var fill = c.mode === "slice" ? (p.exact ? P.red : P.dim) : (core ? P.gold : P.line);
-        a('<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (r + 3) + '" fill="' + fill + '" fill-opacity=".18"/>');
+        var haloR = r + 3 + (c.mode === "journey" ? Math.min(6, (s.stay || 0) * 0.35) : 0);
+        a('<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + haloR.toFixed(1) + '" fill="' + fill + '" fill-opacity=".18"/>');
         a('<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="' + P.panel + '" stroke-width="1.4"/>');
         if (c.mode === "slice" && cityCount[s.b] > 1) {
           a('<circle cx="' + q.x.toFixed(1) + '" cy="' + q.y.toFixed(1) + '" r="' + (r + 6) + '" fill="none" stroke="' + P.red + '" stroke-width="1.4" stroke-opacity=".8"/>');
@@ -580,7 +593,12 @@
       ? "站点 " + c.people[0].steps.length + " · 直线总里程 " + c.totalKm.toLocaleString("zh-CN") + " km · " + (c.extra.source || "正史本传及一手文献")
       : "人物 " + c.people.length + " · 收录站点 " + c.totalStops;
     txt(52, H - 66, foot1, 11, P.sub, "start", 0, true);
-    txt(52, H - 44, "山川水系为示意，不绘国界/海岸线/行政区划；直线距离非实际道路里程；坐标 GCJ-02，不作测绘依据。", 10, P.dim);
+    if (c.mode === "journey" && c.extra.fig && c.extra.fig.evidence) {
+      var ev = c.extra.fig.evidence;
+      txt(W - 52, H - 66, "证据 A 逐站明载 " + ev.A + " · B 本传编年 " + ev.B + " · 朱砂虚线＝区间走向示意 " + ev.sketch + " 段",
+        10, P.gold, "end");
+    }
+    txt(52, H - 44, "山川水系为示意，不绘国界/海岸线/行政区划；直线距离非实际道路里程；站点光晕＝停留年数；坐标 GCJ-02，不作测绘依据。", 10, P.dim);
     txt(W - 52, H - 44, "GENERATED " + c.generated, 10, P.gold, "end");
     a("</svg>");
     return out.join("\n");
@@ -604,6 +622,8 @@
             title: f.title, born: f.born, died: f.died,
             stops: st.length, straight_line_km: sumSeg(st),
             core: !!p.core, modern_only: !!f.modern,
+            evidence: f.evidence || null,
+            inferred_legs: (f.segKind || []).filter(function (k) { return k === "sketch"; }).length,
             source: f.source || ""
           }
         });
@@ -622,6 +642,9 @@
             source: s.src || "", phase: s.phase || "",
             exact_in_mode: c.mode === "slice" ? !!p.exact : true,
             leg_km: prev ? Math.round(havKm(prev, s)) : null,
+            evidence_grade: s.grade || (s.src ? "A" : "B"),
+            stay_years: s.stay || 0,
+            leg_kind: i ? ((f.segKind && f.segKind[i - 1]) || "direct") : null,
             modern_only: !!f.modern,
             same_name: !!s.same,
             note: c.mode === "slice" ? (p.exact ? "当年确载" : "最近可考（截至该年最后一次有记载的站点）") : "确载行迹"
@@ -639,6 +662,7 @@
         people_count: c.people.length, station_count: c.totalStops,
         coordinate_system: "GCJ-02",
         distance_method: "球面大圆直线距离（km），非实际道路里程",
+        evidence_method: "A=逐站明载出处；B=本传编年可考（无逐站注）；leg_kind=sketch 表示相邻记载间隔 ≥15 年或跨距 ≥1200 km，中间路线走向为示意而非推定站点",
         compliance: "只标今城市坐标与站点连线，不绘国界、海岸线、行政区划或历史疆界；仅供历史地理研究示意，不作测绘依据。",
         disclaimer: c.note
       },

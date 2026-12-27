@@ -870,3 +870,20 @@ main { padding: 22px 28px 40px; max-width: 1600px; margin: 0 auto; }
   .works-appendix { padding: 22px 18px 26px; }
   .wa-count { display: none; }
 }
+
+/* ============ 窄屏响应式收尾 ============ */
+@media (max-width: 680px) {
+  .topbar { padding: 10px 12px; gap: 10px; }
+  .brand { gap: 9px; }
+  .seal { width: 38px; height: 38px; font-size: 20px; }
+  .brand-text h1 { font-size: 18px; }
+  .brand-text p { font-size: 9px; letter-spacing: .04em; }
+  .topbar-right { gap: 8px; }
+  .topbar-right .icon-btn:not(#btn-theme):not(#nav-hub-btn):not(#btn-reload) { display: none; }
+  .era-badge { display: none; }
+  .tabs { padding: 0 10px; overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab { flex: 0 0 auto; white-space: nowrap; padding: 12px 12px; font-size: 13px; }
+  .tabs-hint { display: none; }
+  .hero h1 { font-size: 32px; }
+}

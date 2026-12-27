@@ -625,4 +625,18 @@
   if (engine === "online") initOnline();
   renderDefaultSide();
   redraw();
+
+  /* 统一导航深链接口 */
+  window.GeoDeep = {
+    focusEvent: function (uid) {
+      var parts = String(uid).split("-"), k = parts[0], id = parts.slice(1).join("-");
+      var e = events.filter(function (x) { return x._eraKey === k && x.id === id; })[0] ||
+              events.filter(function (x) { return x.title === uid || x.id === uid; })[0];
+      if (!e) return false;
+      selectEra(e._eraKey);
+      if (e._points && e._points.length) pickById("e:" + e._eraKey + ":" + e._idx + ":" + e._points[0].key);
+      return true;
+    },
+    focusEra: function (key) { selectEra(key); return true; }
+  };
 })();

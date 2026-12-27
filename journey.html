@@ -51,8 +51,10 @@
 <script src="journey-data-7.js"></script>
 <script src="journey-deep.js"></script>
 <script src="journey-deep-2.js"></script>
+<script src="journey-deep-3.js"></script>
 <script src="journey-phys.js"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+<link rel="stylesheet" href="nav-hub.css">
 </head>
 <body>
 <canvas id="ambient" aria-hidden="true"></canvas>
@@ -83,7 +85,7 @@
     <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
     <div class="stat-strip">
       <div class="stat"><b id="jr-fig-count">171</b><span>人物</span></div>
-      <div class="stat"><b id="jr-stop-count">1116</b><span>站点</span></div>
+      <div class="stat"><b id="jr-stop-count">1180</b><span>站点</span></div>
     </div>
   </div>
 </header>
@@ -132,6 +134,7 @@
             <span class="ge-badge" id="jr-engine-badge">底图加载中…</span>
             <span class="ge-badge jr-modern-tag hidden" id="jr-modern-tag">现代 · 只标今地名</span>
             <button class="ge-badge jr-dist-btn active" id="jr-dist-toggle" title="显示/隐藏站间直线里程">⇢ 里程</button>
+            <button class="ge-badge jr-ev-btn active" id="jr-ev-toggle" title="显示/隐藏史料可信度分级（A 逐站明载 / B 本传编年 / 虚线＝区间走向示意）">◈ 可信度</button>
             <span class="ge-badge" id="jr-station-badge">第 1 / 6 站</span>
             <button class="ge-badge jr-export-btn" data-jexport-trigger title="导出当前视图">⤓ 导出</button>
           </div>
@@ -233,6 +236,8 @@
         <h3 id="jr-bio-name">孔子</h3>
         <p id="jr-bio-sum"></p>
         <div class="jr-bio-meta" id="jr-bio-meta"></div>
+        <div class="jr-ev-legend" id="jr-ev-legend"></div>
+        <a class="jr-xlink" href="index.html?view=review" style="margin-top:10px">✎ 去自测演武场，答这人的行迹题 ↗</a>
       </div>
         <div class="jr-bio-right">
           <div class="jr-bio-kicker" id="jr-pairs-kicker">ANCIENT ↔ TODAY · 古今地名对照</div>
@@ -251,7 +256,7 @@
       <div class="res-hero-left">
         <div class="res-kicker">THE ASSEMBLY · 一百七十余人的一生，排成一卷年表</div>
         <h2>群像年表<span> · 谁在同一个时代走过山河</span></h2>
-        <p>按朝代分期，只收正史本传、一手文献或考古铭文可考的关键人物；每站均有明确出处，且可定位到具体今城市，不收传说与行迹无据者。带「精编」印章的十七位重点人物（孔子、李白、杜甫、徐霞客、王阳明、林则徐、项羽、玄奘、苏轼、郑成功、司马迁、李清照、诸葛亮、岳飞、文天祥、鲁迅、毛泽东）已逐站加密并补注史料出处、划分人生阶段。卡片上的色点排列，是其一生行迹的站点序列；点开任意一人，回到舆图上看其一生如何一步步走出来。</p>
+        <p>按朝代分期，只收正史本传、一手文献或考古铭文可考的关键人物；每站均有明确出处，且可定位到具体今城市，不收传说与行迹无据者。带「精编」印章的二十五位重点人物（孔子、李白、杜甫、徐霞客、王阳明、林则徐、项羽、玄奘、苏轼、郑成功、司马迁、李清照、诸葛亮、岳飞、文天祥、鲁迅、毛泽东，以及秦始皇、汉武帝、唐太宗、忽必烈、朱元璋、康熙、孙中山、邓小平）已逐站加密并补注史料出处、划分人生阶段。卡片上的色点排列，是其一生行迹的站点序列；点开任意一人，回到舆图上看其一生如何一步步走出来。</p>
       </div>
     </div>
     <div class="jr-atlas-filter panel">
@@ -277,5 +282,7 @@
 <script src="journey-app.js"></script>
 <script src="journey-alt.js"></script>
 <script src="journey-export.js"></script>
+<script src="nav-index.js"></script>
+<script src="nav-hub.js"></script>
 </body>
 </html>

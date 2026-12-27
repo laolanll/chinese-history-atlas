@@ -19,7 +19,9 @@
     { key: "domain", name: "领域归类" },
     { key: "personRole", name: "字与身份" },
     { key: "achievement", name: "成就匹配" },
-    { key: "personRegime", name: "人物势力" }
+    { key: "personRegime", name: "人物势力" },
+    { key: "journeyNext", name: "行迹推断" },
+    { key: "journeyWho", name: "行迹归属" }
   ];
   var domains = A.domains || [];
   var activeTypes = TYPES.map(function (t) { return t.key; });
@@ -248,10 +250,54 @@
     };
   }
 
+  /* ---------- 行迹联动题（基于 1116 个可考站点，零新增史料） ---------- */
+  var QJ = window.QUIZ_JOURNEY || { figures: [] };
+  var QJ_POOL = QJ.figures.filter(function (f) { return f.deep || f.steps.length >= 8; });
+  var ALL_MODERN = [];
+  QJ.figures.forEach(function (f) {
+    f.steps.forEach(function (s) { if (s[2] && ALL_MODERN.indexOf(s[2]) < 0) ALL_MODERN.push(s[2]); });
+  });
+
+  function genJourneyNext() {
+    if (!QJ_POOL.length) return null;
+    var f = pick(QJ_POOL, 1)[0];
+    var i = Math.floor(Math.random() * (f.steps.length - 1));
+    var s = f.steps[i], nx = f.steps[i + 1];
+    var pool = ALL_MODERN.filter(function (c) { return c !== nx[2] && c !== s[2]; });
+    var opts = shuffle([nx[2]].concat(pick(pool, 3)));
+    var place = f.modern || s[1] === s[2] ? esc(s[2]) : esc(s[1]) + "（今 " + esc(s[2]) + "）";
+    return {
+      type: "journeyNext", badge: "下一站",
+      stem: esc(f.name) + "在 " + yl(s[0]) + " 年于<b class=\"highlight\">" + place + "</b>「" + esc(s[3]) + "」。按史料记载，他随后去了哪座城？",
+      options: opts, answer: nx[2], person: f.name, journeyName: f.name,
+      year: s[0], city: s[2],
+      explain: "下一站为 " + yl(nx[0]) + " 年「" + esc(nx[3]) + "」· 今 " + esc(nx[2]) +
+        (nx[4] ? "；出处：" + esc(nx[4]) : "；据本传编年")
+    };
+  }
+
+  function genJourneyWho() {
+    if (!QJ_POOL.length) return null;
+    var f = pick(QJ_POOL, 1)[0];
+    var s = pick(f.steps, 1)[0];
+    var others = QJ.figures.filter(function (x) { return x.name !== f.name && x.era === f.era; });
+    if (others.length < 3) others = QJ.figures.filter(function (x) { return x.name !== f.name; });
+    var opts = shuffle([f.name].concat(pick(others, 3).map(function (x) { return x.name; })));
+    return {
+      type: "journeyWho", badge: "行迹归属",
+      stem: yl(s[0]) + " 年，有人在<b class=\"highlight\">今 " + esc(s[2]) + "</b>「" + esc(s[3]) + "」。这是谁的一生行迹？",
+      options: opts, answer: f.name, person: f.name, journeyName: f.name,
+      year: s[0], city: s[2],
+      explain: esc(f.name) + "，" + yl(s[0]) + " 年于 " + esc(s[1]) + "（今 " + esc(s[2]) + "）· " + esc(s[3]) +
+        (s[4] ? "；出处：" + esc(s[4]) : "")
+    };
+  }
+
   var GENERATORS = {
     sequence: genSequence, cause: genCause, personEvent: genPersonEvent, year: genYear,
     regime: genRegime, idiom: genIdiom, eventPeople: genEventPeople, detail: genDetail,
-    domain: genDomain, personRole: genPersonRole, achievement: genAchievement, personRegime: genPersonRegime
+    domain: genDomain, personRole: genPersonRole, achievement: genAchievement, personRegime: genPersonRegime,
+    journeyNext: genJourneyNext, journeyWho: genJourneyWho
   };
 
   function generateQuestions(n) {
@@ -287,6 +333,7 @@
       type: w.type, badge: "错题回顾",
       stem: esc(w.stem), options: w.options || [], answer: w.answer,
       explain: w.explain, detail: w.detail, person: w.person,
+      journeyName: w.journeyName, year: w.year,
       uid: "wrong-" + Math.random().toString(36).slice(2, 6),
       isWrong: true
     };
@@ -411,10 +458,25 @@
     // 解析
     var explain = document.createElement("div");
     explain.className = "qexplain";
+    var evPeople = (q.detail && q.detail.people) || [];
+    var linked = q.journeyName || q.person || evPeople[0] || "";
+    var jUrl = window.NavHub && linked ? window.NavHub.personUrl(linked) : "";
+    var qYear = q.year != null ? q.year : (q.detail && q.detail.year);
+    var linkHtml = "";
+    if (jUrl) {
+      linkHtml = '<div class="q-journey-link"><a class="jr-xlink" href="' + esc(jUrl) + '">◈ 去地图看 ' +
+        esc(linked) + ' 的一生行迹 ↗</a>' +
+        (qYear != null ? '<a class="jr-xlink" href="journey.html?go=slice:' + qYear + '">◈ 看 ' + yl(qYear) + ' 年横切面 ↗</a>' : "") +
+        "</div>";
+    } else if (qYear != null) {
+      linkHtml = '<div class="q-journey-link"><a class="jr-xlink" href="journey.html?go=slice:' + qYear +
+        '">◈ 去地图看 ' + yl(qYear) + ' 年天下 ↗</a></div>';
+    }
     explain.innerHTML = (correct ? '<b>✓ 答对了</b>' : '<b>✕ 答错了</b> · 你选：' + esc(chosen)) +
       '<br>' + q.explain +
       (q.detail ? ' · <a href="#" class="q-open" style="color:var(--gold)">查看事件 ↗</a>' :
-       (q.person ? ' · <a href="#" class="q-open" style="color:var(--gold)">查看人物 ↗</a>' : ''));
+       (q.person ? ' · <a href="#" class="q-open" style="color:var(--gold)">查看人物 ↗</a>' : '')) +
+      linkHtml;
     card.appendChild(explain);
     card.classList.add(correct ? "correct" : "wrong");
     var open = explain.querySelector(".q-open");
@@ -433,7 +495,8 @@
       state.wrong.push({
         type: q.type, stem: q.stem.replace(/<[^>]+>/g, ""), options: q.options || [],
         answer: q.answer, explain: q.explain, detail: q.detail ? q.detail.title : null,
-        person: q.person || null
+        person: q.person || null, journeyName: linked || null,
+        year: qYear != null ? qYear : null
       });
       if (state.wrong.length > 30) state.wrong = state.wrong.slice(-30);
     }

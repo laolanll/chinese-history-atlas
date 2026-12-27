@@ -785,4 +785,25 @@
   state.tx = state.txT; state.ty = state.tyT; state.tk = state.tkT;
   applyTransform();
   renderHub();
+
+  /* 统一导航深链接口 */
+  window.CausalityDeep = {
+    focusEvent: function (uid) {
+      var parts = String(uid).split("-"), k = parts[0], id = parts.slice(1).join("-");
+      var e = events.filter(function (x) { return x._eraKey === k && x.id === id; })[0] ||
+              events.filter(function (x) { return x.title === uid || x.id === uid; })[0];
+      if (!e) return false;
+      if (state.mode !== "map") switchMode("map");
+      focusEra(e._ei);
+      selectEvent(e, true);
+      return true;
+    },
+    focusEra: function (key) {
+      var i = META.map(function (m) { return m.key; }).indexOf(key);
+      if (i < 0) return false;
+      if (state.mode !== "map") switchMode("map");
+      focusEra(i);
+      return true;
+    }
+  };
 })();
