@@ -105,6 +105,7 @@ kbd {
 .search-item { padding: 8px 10px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
 .search-item:hover { background: var(--surface-2); }
 .search-item .si-name { font-weight: 600; }
+.search-item .si-name em { font-style: normal; font-size: 10px; color: var(--gold); opacity: .85; margin-left: 4px; }
 .search-item .si-meta { font-size: 11px; color: var(--text-dim); margin-left: auto; }
 .search-empty { padding: 16px; text-align: center; color: var(--text-dim); }
 
@@ -122,20 +123,24 @@ kbd {
 .icon-btn:hover { color: var(--gold); border-color: var(--border-strong); transform: translateY(-1px); }
 
 /* ---------- 标签页 ---------- */
-.tabs { display: flex; align-items: center; gap: 6px; padding: 0 28px; border-bottom: 1px solid var(--border); background: var(--bg-2); }
+.tabs { display: flex; align-items: center; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--bg-2); }
 .tab {
-  padding: 14px 20px; border: none; background: none; cursor: pointer;
+  padding: 14px 14px; border: none; background: none; cursor: pointer;
   color: var(--text-sub); font-size: 14px; position: relative; transition: color .2s;
+  white-space: nowrap; flex: none;
 }
 .tab:hover { color: var(--text); }
+.tab, .tab-link, .tab:visited, .tab-link:visited, .tab:hover, .tab-link:hover { text-decoration: none; }
 .tab.active { color: var(--gold-soft); }
 .tab.active::after {
-  content: ""; position: absolute; left: 16px; right: 16px; bottom: -1px; height: 2px;
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -1px; height: 2px;
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 .tab-ico { color: var(--gold); margin-right: 4px; }
+.tab-kbd { margin-left: 6px; font-size: 10px; vertical-align: 1px; }
+.tab.active .tab-kbd { color: var(--gold); border-color: var(--border-strong); }
 .tabs-spacer { flex: 1; }
-.tabs-hint { font-size: 11px; color: var(--text-dim); }
+.tabs-hint { font-size: 11px; color: var(--text-dim); white-space: nowrap; }
 
 main { padding: 22px 28px 40px; max-width: 1600px; margin: 0 auto; }
 .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }

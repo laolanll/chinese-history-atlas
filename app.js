@@ -228,11 +228,11 @@
         if (ev.key === "ArrowLeft") { ev.preventDefault(); stepWork(-1); return; }
         if (ev.key === "ArrowRight") { ev.preventDefault(); stepWork(1); return; }
       }
-      if (ev.key === "0") switchView("home");
-      else if (ev.key === "1") switchView("timeline");
-      else if (ev.key === "2") switchView("network");
-      else if (ev.key === "3") switchView("culture");
-      else if (ev.key === "4") switchView("review");
+      if (ev.key === "0" || ev.key === "1") switchView("home");
+      else if (ev.key === "2") switchView("timeline");
+      else if (ev.key === "3") switchView("network");
+      else if (ev.key === "4") switchView("culture");
+      else if (ev.key === "5") switchView("review");
       else if (ev.key === "/") { ev.preventDefault(); byId("global-search").focus(); }
       else if (ev.key === "Escape") {
         var readerEl = byId("reader");
@@ -256,7 +256,25 @@
         return [p.name, p.zi, p.role, p.hometown, p.achievement]
           .concat(p.relations || [], p.tags || []).join(" ").toLowerCase().indexOf(q) >= 0;
       }).slice(0, 8);
+      // 统一行迹人物索引（171 人），与首页 83 人档案去重后补全
+      var pmNames = {};
+      pm.forEach(function (p) { pmNames[p.name] = 1; });
+      var jp = ((window.NAV_INDEX && window.NAV_INDEX.people) || []).filter(function (p) {
+        if (pmNames[p.name]) return false;
+        return (p.name + " " + (p.title || "") + " " + (p.cities || []).join(" ") + " " + (p.era || ""))
+          .toLowerCase().indexOf(q) >= 0;
+      }).slice(0, 8);
       var html = "";
+      if (jp.length) {
+        html += '<div class="search-group-title">人物行迹</div>';
+        jp.forEach(function (p) {
+          var en = (window.ERA_DATA && window.ERA_DATA.packs && window.ERA_DATA.packs[p.era] &&
+            window.ERA_DATA.packs[p.era].name) || p.era || "";
+          html += '<div class="search-item" data-jperson="' + esc(p.id) + '">' +
+            '<span class="si-name">' + esc(p.name) + (p.deep ? " <em>精编</em>" : "") + '</span>' +
+            '<span class="si-meta">' + esc(en + " · " + p.n + " 站") + '</span></div>';
+        });
+      }
       if (em.length) {
         html += '<div class="search-group-title">事件</div>';
         em.forEach(function (e) {
@@ -298,6 +316,12 @@
         el.addEventListener("click", function () {
           box.classList.add("hidden"); input.value = "";
           switchView("network"); showPerson(el.getAttribute("data-person"));
+        });
+      });
+      box.querySelectorAll("[data-jperson]").forEach(function (el) {
+        el.addEventListener("click", function () {
+          box.classList.add("hidden"); input.value = "";
+          location.href = "journey.html?go=person:" + encodeURIComponent(el.getAttribute("data-jperson"));
         });
       });
       box.querySelectorAll("[data-domain]").forEach(function (el) {

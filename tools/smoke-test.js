@@ -55,7 +55,20 @@ function earlyScript() {
 
 function tailScript(page) {
   var checks = {
-    "index.html": "out.push('DOM_CARDS=' + (document.getElementById('home-cards') ? document.getElementById('home-cards').children.length : -1));",
+    "index.html": [
+      "out.push('DOM_CARDS=' + (document.getElementById('home-cards') ? document.getElementById('home-cards').children.length : -1));",
+      "(function(){var i=document.getElementById('global-search'),b=document.getElementById('search-results');",
+      "  i.value='李白'; i.dispatchEvent(new Event('input',{bubbles:true}));",
+      "  out.push('SEARCH_LI=' + b.querySelectorAll('.search-item').length);",
+      "  if(window.NavHub){ window.NavHub.open('李白'); out.push('HUB_LI=' + document.querySelectorAll('#nh-list .nh-item').length); window.NavHub.close(); }",
+      "})();"
+    ].join("\n"),
+    "journey.html": [
+      "(function(){var i=document.getElementById('jr-search'),b=document.getElementById('jr-search-results');",
+      "  i.value='李白'; i.dispatchEvent(new Event('input',{bubbles:true}));",
+      "  out.push('SEARCH_LI=' + b.querySelectorAll('.sr-item').length);",
+      "})();"
+    ].join("\n"),
     "resources.html": "out.push('DOM_CARDS=' + (document.getElementById('res-grid') ? document.getElementById('res-grid').children.length : -1));",
     "causality.html": "out.push('DOM_EVENTS=' + (document.getElementById('cs-hero-events') ? document.getElementById('cs-hero-events').textContent.trim().slice(0,40) : 'MISSING'));",
     "geo.html": "out.push('DOM_EVENTS=' + (document.getElementById('ge-ev-count') ? document.getElementById('ge-ev-count').textContent.trim().slice(0,40) : 'MISSING'));"
@@ -151,6 +164,8 @@ function runPage(browser, page) {
   } else if (page === "index.html" || page === "resources.html") {
     if (Number(kv.DOM_CARDS) <= 0) reasons.push("列表未渲染: " + kv.DOM_CARDS);
   }
+  if (kv.SEARCH_LI !== undefined && Number(kv.SEARCH_LI) <= 0) reasons.push("人名搜索失败: 李白");
+  if (kv.HUB_LI !== undefined && Number(kv.HUB_LI) <= 0) reasons.push("命令面板搜索失败: 李白");
   return {
     ok: reasons.length === 0,
     detail: reasons.length ? reasons.join(" | ") + "\n      [probe] " + raw.replace(/\n/g, " / ").slice(0, 400)
