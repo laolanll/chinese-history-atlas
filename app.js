@@ -269,10 +269,32 @@
           var pj = ((window.NAV_INDEX && window.NAV_INDEX.people) || []).filter(function (x) { return x.name === it.title; })[0];
           if (pj) meta = (it.desc || "") + " · " + pj.n + " 站";
         }
-        html += '<div class="search-item" data-hub-url="' + esc(it.url) + '">' +
+        html += '<a class="search-item" href="' + esc(it.url) + '" data-hub-url="' + esc(it.url) + '">' +
           '<span class="si-name">' + esc(it.title) + (it.badge === "精" ? " <em>精编</em>" : "") + '</span>' +
-          '<span class="si-meta">' + esc(meta) + '</span></div>';
+          '<span class="si-meta">' + esc(meta) + '</span></a>';
       });
+      // 成语典故：直接命中 717 史事附带的 894 条成语/典故，点击定位其出处事件
+      if (HUB && HUB.events) {
+        var idioms = [], seenIdiom = {};
+        HUB.events.forEach(function (e) {
+          (e.idioms || []).forEach(function (w) {
+            if (idioms.length >= 6 || seenIdiom[w]) return;
+            if (w.toLowerCase().indexOf(q) >= 0) {
+              seenIdiom[w] = 1;
+              idioms.push({ w: w, uid: e.uid, title: e.title, era: e.era });
+            }
+          });
+        });
+        if (idioms.length) {
+          html += '<div class="search-group-title">成语典故</div>';
+          idioms.forEach(function (d) {
+            var u = "index.html?go=event:" + encodeURIComponent(d.uid);
+            html += '<a class="search-item" href="' + esc(u) + '" data-hub-url="' + esc(u) + '">' +
+              '<span class="si-name">' + esc(d.w) + '</span>' +
+              '<span class="si-meta">' + esc(d.era + " · " + d.title) + '</span></a>';
+          });
+        }
+      }
       // 首页人物档案补充（与行迹人物去重，点选在「人物风云」内定位）
       var pm = people.filter(function (p) {
         return !shown[p.name] && [p.name, p.zi, p.role, p.hometown, p.achievement]
@@ -281,23 +303,32 @@
       if (pm.length) {
         html += '<div class="search-group-title">人物档案</div>';
         pm.forEach(function (p) {
-          html += '<div class="search-item" data-person="' + esc(p.name) + '">' +
+          html += '<a class="search-item" href="#person-' + encodeURIComponent(p.name) + '" data-person="' + esc(p.name) + '">' +
             '<span class="si-name">' + esc(p.name) + '</span>' +
-            '<span class="si-meta">' + esc(p.zi) + ' · ' + esc(p.regime) + '</span></div>';
+            '<span class="si-meta">' + esc(p.zi) + ' · ' + esc(p.regime) + '</span></a>';
         });
       }
       if (!html) html = '<div class="search-empty">未找到匹配内容，试试人名、地名或年份</div>';
       box.innerHTML = html;
       box.classList.remove("hidden");
       box.querySelectorAll("[data-hub-url]").forEach(function (el) {
-        el.addEventListener("click", function () {
+        el.addEventListener("click", function (ev) {
           var url = el.getAttribute("data-hub-url");
           hide(); input.value = "";
-          if (HUB) HUB.go(url); else location.href = url;
+          // 事件/成语：页内直接定位朝代与抽屉，不依赖 history.replaceState 或跨页重载
+          var m = url.match(/[?&]go=event:([^&]+)/);
+          if (m && window.HistoryApp) {
+            ev.preventDefault();
+            var e = HUB && HUB.eventByUid ? HUB.eventByUid(decodeURIComponent(m[1])) : null;
+            if (e) { window.HistoryApp.applyEra(e.eraKey); window.HistoryApp.openEvent(e.title); }
+            else location.href = url;
+          }
+          // 人物/路线/朝代等跨页目标保留原生 <a href> 跳转
         });
       });
       box.querySelectorAll("[data-person]").forEach(function (el) {
-        el.addEventListener("click", function () {
+        el.addEventListener("click", function (ev) {
+          ev.preventDefault();
           hide(); input.value = "";
           switchView("network"); showPerson(el.getAttribute("data-person"));
         });

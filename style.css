@@ -104,7 +104,7 @@ kbd {
   border-radius: 10px; box-shadow: var(--shadow); max-height: 420px; overflow-y: auto; z-index: 50; padding: 6px;
 }
 .search-group-title { font-size: 10px; letter-spacing: 2px; color: var(--gold); padding: 8px 10px 4px; }
-.search-item { padding: 8px 10px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 10px; }
+.search-item { padding: 8px 10px; border-radius: 7px; cursor: pointer; display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; }
 .search-item:hover { background: var(--surface-2); }
 .search-item .si-name { font-weight: 600; }
 .search-item .si-name em { font-style: normal; font-size: 10px; color: var(--gold); opacity: .85; margin-left: 4px; }
