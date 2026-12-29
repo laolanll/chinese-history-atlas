@@ -1,0 +1,13 @@
+{
+  "name": "chinese-history-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "description": "华夏史脉 · 纯静态中国历史记忆系统",
+  "scripts": {
+    "check": "node tools/check.js",
+    "validate": "node validate.js",
+    "smoke": "node tools/smoke-test.js",
+    "version": "node tools/version-assets.js",
+    "sync": "node tools/sync-mirrors.js"
+  }
+}
