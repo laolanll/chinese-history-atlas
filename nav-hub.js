@@ -88,11 +88,12 @@
   }
 
   /* ---------- 深链应用 ---------- */
-  var PAGE_KEY = (location.pathname.split("/").pop() || "index.html").replace(".html", "");
+  var PAGE_KEY = (location.pathname.split("/").pop() || "index.html")
+    .replace(/^\.smoke-/, "").replace(".html", "");
   function qs() { return new URLSearchParams(location.search); }
 
-  function applyLocal() {
-    var q = qs(), go = q.get("go");
+  function applyLocal(qParams) {
+    var q = qParams || qs(), go = q.get("go");
     if (go) {
       var c = go.indexOf(":"), t = c > 0 ? go.slice(0, c) : "", v = c > 0 ? go.slice(c + 1) : "";
       if (t === "person" && PAGE_KEY === "journey" && window.JourneyApp) {
@@ -275,14 +276,16 @@
     return hit === parts.length ? 20 : 0;
   }
 
+  var WEIGHT = { "页面": 100, "专题路线": 92, "朝代": 84, "人物行迹": 74, "史事": 50, "典藏": 40 };
+  function rank(it, qq) {
+    var q = qq === undefined ? "" : qq;
+    var s = score(it, q);
+    if (!q) return (WEIGHT[it.kind] || 50) + (it.badge === "精" ? 4 : 0);
+    return s + (it.badge === "精" ? 2 : 0) + (WEIGHT[it.kind] || 50) / 1000;
+  }
+
   function render() {
     var q = input.value.trim().toLowerCase();
-    var WEIGHT = { "页面": 100, "专题路线": 92, "朝代": 84, "人物行迹": 74, "史事": 50, "典藏": 40 };
-    function rank(it) {
-      var s = score(it, q);
-      if (!q) return (WEIGHT[it.kind] || 50) + (it.badge === "精" ? 4 : 0);
-      return s + (it.badge === "精" ? 2 : 0) + (WEIGHT[it.kind] || 50) / 1000;
-    }
     cur = ITEMS.filter(function (it) {
       if (curKind !== "全部" && it.kind !== curKind) return false;
       return score(it, q) > 0;
@@ -309,6 +312,15 @@
     });
   }
 
+  function searchItems(q, limit) {
+    var qq = (q || "").trim().toLowerCase();
+    return ITEMS.filter(function (it) { return score(it, qq) > 0; })
+      .map(function (it) { return { it: it, s: rank(it, qq) }; })
+      .sort(function (a, b) { return b.s - a.s || (a.it.year || 9999) - (b.it.year || 9999); })
+      .slice(0, limit || 30)
+      .map(function (x) { return x.it; });
+  }
+
   function paintSel() {
     list.querySelectorAll(".nh-item").forEach(function (el, i) {
       el.classList.toggle("sel", i === sel);
@@ -328,9 +340,10 @@
   function go(url) {
     close();
     var u = new URL(url, location.href);
-    if (u.pathname === location.pathname) {
-      history.replaceState(null, "", u.pathname + u.search + u.hash);
-      applyLocal();
+    function baseName(p) { return (p.split("/").pop() || "").replace(/^\.smoke-/, ""); }
+    if (baseName(u.pathname) === baseName(location.pathname)) {
+      try { history.replaceState(null, "", u.pathname + u.search + u.hash); } catch (e) {}
+      applyLocal(u.searchParams);
       if (u.hash && PAGE_KEY === "journey" && window.JourneyApp) {
         window.JourneyApp.select(decodeURIComponent(u.hash.slice(1)));
         window.JourneyApp.mode("journey");
@@ -353,6 +366,7 @@
     events: EVENTS, eras: ERAS, people: PEOPLE, routes: ROUTES,
     personByName: personByName, personUrl: personUrl, eventByUid: eventByUid,
     eventsAtYear: eventsAtYear, eventsNearYear: eventsNearYear, eventLinks: eventLinks,
+    searchItems: searchItems,
     applyLocal: applyLocal, esc: esc, yl: yl, page: PAGE_KEY
   };
 

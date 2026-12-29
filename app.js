@@ -251,95 +251,66 @@
   /* ---------- 全局搜索 ---------- */
   function initSearch() {
     var input = byId("global-search"), box = byId("search-results");
+    if (!input || !box) return;
+    function hide() { box.classList.add("hidden"); }
     input.addEventListener("input", function () {
+      var HUB = window.NavHub; // nav-hub.js 在 app.js 之后加载，须在输入时动态取
       var q = input.value.trim().toLowerCase();
-      if (!q) { box.classList.add("hidden"); return; }
-      var em = events.filter(function (e) {
-        return [e.title, e.location, e.category, e.hook, e.source]
-          .concat(e.people || [], e.idioms || []).join(" ").toLowerCase().indexOf(q) >= 0;
-      }).slice(0, 8);
+      if (!q) { hide(); return; }
+      // 与 Ctrl+K 共用统一索引：171 行迹人物 / 717 史事 / 23 朝代 / 5 路线 / 38 典藏
+      var items = HUB && HUB.searchItems ? HUB.searchItems(q, 30) : [];
+      var html = "", lastKind = "", shown = {};
+      items.forEach(function (it) {
+        if (it.kind !== lastKind) { html += '<div class="search-group-title">' + esc(it.kind) + '</div>'; lastKind = it.kind; }
+        if (it.kind === "人物行迹") shown[it.title] = 1;
+        var badge = (it.badge && it.badge !== "精" && it.badge !== "行" && it.badge !== "藏") ? it.badge + " · " : "";
+        var meta = badge + (it.desc || "");
+        if (it.kind === "人物行迹") {
+          var pj = ((window.NAV_INDEX && window.NAV_INDEX.people) || []).filter(function (x) { return x.name === it.title; })[0];
+          if (pj) meta = (it.desc || "") + " · " + pj.n + " 站";
+        }
+        html += '<div class="search-item" data-hub-url="' + esc(it.url) + '">' +
+          '<span class="si-name">' + esc(it.title) + (it.badge === "精" ? " <em>精编</em>" : "") + '</span>' +
+          '<span class="si-meta">' + esc(meta) + '</span></div>';
+      });
+      // 首页人物档案补充（与行迹人物去重，点选在「人物风云」内定位）
       var pm = people.filter(function (p) {
-        return [p.name, p.zi, p.role, p.hometown, p.achievement]
+        return !shown[p.name] && [p.name, p.zi, p.role, p.hometown, p.achievement]
           .concat(p.relations || [], p.tags || []).join(" ").toLowerCase().indexOf(q) >= 0;
-      }).slice(0, 8);
-      // 统一行迹人物索引（171 人），与首页 83 人档案去重后补全
-      var pmNames = {};
-      pm.forEach(function (p) { pmNames[p.name] = 1; });
-      var jp = ((window.NAV_INDEX && window.NAV_INDEX.people) || []).filter(function (p) {
-        if (pmNames[p.name]) return false;
-        return (p.name + " " + (p.title || "") + " " + (p.cities || []).join(" ") + " " + (p.era || ""))
-          .toLowerCase().indexOf(q) >= 0;
-      }).slice(0, 8);
-      var html = "";
-      if (jp.length) {
-        html += '<div class="search-group-title">人物行迹</div>';
-        jp.forEach(function (p) {
-          var en = (window.ERA_DATA && window.ERA_DATA.packs && window.ERA_DATA.packs[p.era] &&
-            window.ERA_DATA.packs[p.era].name) || p.era || "";
-          html += '<div class="search-item" data-jperson="' + esc(p.id) + '">' +
-            '<span class="si-name">' + esc(p.name) + (p.deep ? " <em>精编</em>" : "") + '</span>' +
-            '<span class="si-meta">' + esc(en + " · " + p.n + " 站") + '</span></div>';
-        });
-      }
-      if (em.length) {
-        html += '<div class="search-group-title">事件</div>';
-        em.forEach(function (e) {
-          html += '<div class="search-item" data-event="' + esc(e.title) + '">' +
-            '<span class="si-name">' + esc(e.title) + '</span>' +
-            '<span class="si-meta">' + yearLabel(e.year) + ' · ' + esc(e.regime) + '</span></div>';
-        });
-      }
+      }).slice(0, 4);
       if (pm.length) {
-        html += '<div class="search-group-title">人物</div>';
+        html += '<div class="search-group-title">人物档案</div>';
         pm.forEach(function (p) {
           html += '<div class="search-item" data-person="' + esc(p.name) + '">' +
             '<span class="si-name">' + esc(p.name) + '</span>' +
             '<span class="si-meta">' + esc(p.zi) + ' · ' + esc(p.regime) + '</span></div>';
         });
       }
-      // 领域名称与描述：点此直接跳转文明经纬
-      var dm = domains.filter(function (d) {
-        return (d.key + d.desc).toLowerCase().indexOf(q) >= 0;
-      });
-      if (dm.length) {
-        html += '<div class="search-group-title">文明经纬</div>';
-        dm.forEach(function (d) {
-          html += '<div class="search-item" data-domain="' + esc(d.key) + '">' +
-            '<span class="si-name">' + d.icon + ' ' + esc(d.key) + '经纬</span>' +
-            '<span class="si-meta">' + d.events.length + ' 个节点</span></div>';
-        });
-      }
-      if (!html) html = '<div class="search-empty">未找到匹配内容</div>';
+      if (!html) html = '<div class="search-empty">未找到匹配内容，试试人名、地名或年份</div>';
       box.innerHTML = html;
       box.classList.remove("hidden");
-      box.querySelectorAll("[data-event]").forEach(function (el) {
+      box.querySelectorAll("[data-hub-url]").forEach(function (el) {
         el.addEventListener("click", function () {
-          box.classList.add("hidden"); input.value = "";
-          openEvent(el.getAttribute("data-event"));
+          var url = el.getAttribute("data-hub-url");
+          hide(); input.value = "";
+          if (HUB) HUB.go(url); else location.href = url;
         });
       });
       box.querySelectorAll("[data-person]").forEach(function (el) {
         el.addEventListener("click", function () {
-          box.classList.add("hidden"); input.value = "";
+          hide(); input.value = "";
           switchView("network"); showPerson(el.getAttribute("data-person"));
         });
       });
-      box.querySelectorAll("[data-jperson]").forEach(function (el) {
-        el.addEventListener("click", function () {
-          box.classList.add("hidden"); input.value = "";
-          location.href = "journey.html?go=person:" + encodeURIComponent(el.getAttribute("data-jperson"));
-        });
-      });
-      box.querySelectorAll("[data-domain]").forEach(function (el) {
-        el.addEventListener("click", function () {
-          box.classList.add("hidden"); input.value = "";
-          cultureActive = el.getAttribute("data-domain");
-          switchView("culture");
-        });
-      });
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "Enter") {
+        var first = box.querySelector(".search-item");
+        if (first) { ev.preventDefault(); first.click(); }
+      }
     });
     document.addEventListener("click", function (ev) {
-      if (!ev.target.closest(".search-box")) box.classList.add("hidden");
+      if (!ev.target.closest(".search-box")) hide();
     });
   }
 

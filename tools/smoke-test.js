@@ -61,7 +61,15 @@ function tailScript(page) {
       "['1','2','3','4','5'].forEach(function(k){document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); var a=document.querySelector('.tab.active'); out.push('KEY_'+k+'=' + (a?a.getAttribute('data-view'):'-'));});",
       "(function(){var i=document.getElementById('global-search'),b=document.getElementById('search-results');",
       "  i.value='李白'; i.dispatchEvent(new Event('input',{bubbles:true}));",
-      "  out.push('SEARCH_LI=' + b.querySelectorAll('.search-item').length);",
+      "  var items=b.querySelectorAll('.search-item'); out.push('SEARCH_LI=' + items.length);",
+      "  out.push('HAS_LIBAI=' + (b.querySelector('[data-hub-url=\"journey.html#libai\"]') ? 1 : 0));",
+      "  var first=items[0];",
+      "  if(first){var r=first.getBoundingClientRect(); var hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);",
+      "    out.push('DROP_HIT=' + (hit && hit.closest('.search-item')===first ? 'OK' : 'BLOCKED:'+(hit?hit.className:'none')));}",
+      "  i.value='赤壁之战'; i.dispatchEvent(new Event('input',{bubbles:true}));",
+      "  var ev=b.querySelector('[data-hub-url*=\"event:\"]'); out.push('EVENT_URL=' + (ev?ev.getAttribute('data-hub-url'):'-'));",
+      "  if(ev){ev.click(); var d=document.getElementById('drawer'); var t=d.querySelector('.dw-title');",
+      "    out.push('EVENT_OPEN=' + (!d.classList.contains('hidden') && t && t.textContent==='赤壁之战' ? 'OK' : 'FAIL'));}",
       "  if(window.NavHub){ window.NavHub.open('李白'); out.push('HUB_LI=' + document.querySelectorAll('#nh-list .nh-item').length); window.NavHub.close(); }",
       "})();"
     ].join("\n"),
@@ -174,6 +182,10 @@ function runPage(browser, page) {
     });
   }
   if (kv.SEARCH_LI !== undefined && Number(kv.SEARCH_LI) <= 0) reasons.push("人名搜索失败: 李白");
+  if (kv.HAS_LIBAI !== undefined && Number(kv.HAS_LIBAI) <= 0) reasons.push("人名搜索未定位行迹人物: 李白");
+  if (kv.DROP_HIT !== undefined && kv.DROP_HIT !== "OK") reasons.push("搜索下拉被遮挡: " + kv.DROP_HIT);
+  if (kv.EVENT_URL !== undefined && kv.EVENT_URL.indexOf("sanguo-015") < 0) reasons.push("事件搜索缺失: 赤壁之战");
+  if (kv.EVENT_OPEN !== undefined && kv.EVENT_OPEN !== "OK") reasons.push("事件搜索未定位抽屉: 赤壁之战");
   if (kv.HUB_LI !== undefined && Number(kv.HUB_LI) <= 0) reasons.push("命令面板搜索失败: 李白");
   return {
     ok: reasons.length === 0,

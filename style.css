@@ -59,6 +59,8 @@ body {
 }
 #ambient { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: .5; }
 .topbar, .tabs, main, .footer { position: relative; z-index: 1; }
+/* 顶栏搜索下拉需盖过紧随其后的 .tabs，但仍低于抽屉(100)/阅读器(200)/命令面板(9000) */
+.topbar { z-index: 60; }
 .hidden { display: none !important; }
 
 /* ---------- 顶栏 ---------- */
