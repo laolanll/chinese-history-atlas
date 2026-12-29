@@ -580,7 +580,7 @@
       d: d, total: total, cum: cum, pts: pts,
       done: byId("jr-done"), soft: byId("jr-done-soft"),
       comet: byId("jr-comet"), core: byId("jr-comet-core"), halo: byId("jr-comet-halo"),
-      nodes: $$("#jr-nodes .jr-node", svgEl).map(function (g) {
+      nodes: $$("#jr-nodes .jr-node", svgEl).map(function (g, i) {
         return {
           g: g,
           x: parseFloat(g.getAttribute("data-x")), y: parseFloat(g.getAttribute("data-y")),
