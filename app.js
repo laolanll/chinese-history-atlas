@@ -228,11 +228,17 @@
         if (ev.key === "ArrowLeft") { ev.preventDefault(); stepWork(-1); return; }
         if (ev.key === "ArrowRight") { ev.preventDefault(); stepWork(1); return; }
       }
-      if (ev.key === "0" || ev.key === "1") switchView("home");
-      else if (ev.key === "2") switchView("timeline");
-      else if (ev.key === "3") switchView("network");
-      else if (ev.key === "4") switchView("culture");
-      else if (ev.key === "5") switchView("review");
+      if (!ev.ctrlKey && !ev.metaKey && !ev.altKey && /^[1-9]$/.test(ev.key)) {
+        var tabEl = document.querySelectorAll("nav.tabs .tab")[Number(ev.key) - 1];
+        if (tabEl) {
+          ev.preventDefault();
+          var targetView = tabEl.getAttribute("data-view");
+          if (targetView) switchView(targetView);
+          else if (tabEl.getAttribute("href")) location.href = tabEl.getAttribute("href");
+        }
+        return;
+      }
+      if (ev.key === "0") switchView("home");
       else if (ev.key === "/") { ev.preventDefault(); byId("global-search").focus(); }
       else if (ev.key === "Escape") {
         var readerEl = byId("reader");

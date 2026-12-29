@@ -125,7 +125,7 @@ kbd {
 /* ---------- 标签页 ---------- */
 .tabs { display: flex; align-items: center; gap: 2px; padding: 0 20px; border-bottom: 1px solid var(--border); background: var(--bg-2); }
 .tab {
-  padding: 14px 14px; border: none; background: none; cursor: pointer;
+  padding: 14px 11px; border: none; background: none; cursor: pointer;
   color: var(--text-sub); font-size: 14px; position: relative; transition: color .2s;
   white-space: nowrap; flex: none;
 }
@@ -137,7 +137,7 @@ kbd {
   background: linear-gradient(90deg, transparent, var(--gold), transparent);
 }
 .tab-ico { color: var(--gold); margin-right: 4px; }
-.tab-kbd { margin-left: 6px; font-size: 10px; vertical-align: 1px; }
+.tab-kbd { margin-left: 4px; font-size: 10px; vertical-align: 1px; }
 .tab.active .tab-kbd { color: var(--gold); border-color: var(--border-strong); }
 .tabs-spacer { flex: 1; }
 .tabs-hint { font-size: 11px; color: var(--text-dim); white-space: nowrap; }

@@ -57,6 +57,8 @@ function tailScript(page) {
   var checks = {
     "index.html": [
       "out.push('DOM_CARDS=' + (document.getElementById('home-cards') ? document.getElementById('home-cards').children.length : -1));",
+      "out.push('MENU_KBD=' + Array.prototype.map.call(document.querySelectorAll('nav.tabs .tab'),function(t){var k=t.querySelector('.tab-kbd');return k?k.textContent:'-';}).join(','));",
+      "['1','2','3','4','5'].forEach(function(k){document.dispatchEvent(new KeyboardEvent('keydown',{key:k,bubbles:true})); var a=document.querySelector('.tab.active'); out.push('KEY_'+k+'=' + (a?a.getAttribute('data-view'):'-'));});",
       "(function(){var i=document.getElementById('global-search'),b=document.getElementById('search-results');",
       "  i.value='李白'; i.dispatchEvent(new Event('input',{bubbles:true}));",
       "  out.push('SEARCH_LI=' + b.querySelectorAll('.search-item').length);",
@@ -141,11 +143,11 @@ function runPage(browser, page) {
   var dom = r.stdout || "";
   var m = dom.match(/<pre id="SMOKE_RESULT">([\s\S]*?)<\/pre>/);
   if (!m) return { ok: false, detail: "未产出探针结果" + (r.stderr ? " | " + r.stderr.trim().slice(0, 200) : "") };
-  var raw = m[1].replace(/&lt;/g, "<").replace(/&amp;/g, "&");
+  var raw = m[1].replace(/&lt;/g, "<").replace(/&amp;/g, "&").replace(/\r/g, "");
   var kv = {};
   raw.split("\n").forEach(function (line) {
     var i = line.indexOf("=");
-    if (i > 0) kv[line.slice(0, i)] = line.slice(i + 1);
+    if (i > 0) kv[line.slice(0, i)] = line.slice(i + 1).trim();
   });
   var errs = kv.ERRS || "";
   var need = page === "journey.html" ? ["NavHub", "NAV_INDEX", "JourneyApp", "JourneyAlt"]
@@ -163,6 +165,13 @@ function runPage(browser, page) {
     if ((kv.STATES || "").split(",").length < 2) reasons.push("动画状态未切换: " + kv.STATES);
   } else if (page === "index.html" || page === "resources.html") {
     if (Number(kv.DOM_CARDS) <= 0) reasons.push("列表未渲染: " + kv.DOM_CARDS);
+  }
+  if (kv.MENU_KBD !== undefined) {
+    if (kv.MENU_KBD !== "1,2,3,4,5,6,7,8,9") reasons.push("菜单快捷键角标不全: " + kv.MENU_KBD);
+    var expectViews = ["home", "timeline", "network", "culture", "review"];
+    expectViews.forEach(function (v, i) {
+      if (kv["KEY_" + (i + 1)] !== v) reasons.push("快捷键 " + (i + 1) + " 未切换到 " + v + ": " + kv["KEY_" + (i + 1)]);
+    });
   }
   if (kv.SEARCH_LI !== undefined && Number(kv.SEARCH_LI) <= 0) reasons.push("人名搜索失败: 李白");
   if (kv.HUB_LI !== undefined && Number(kv.HUB_LI) <= 0) reasons.push("命令面板搜索失败: 李白");
