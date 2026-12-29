@@ -369,7 +369,23 @@
     lastTs = 0;
     rafId = window.requestAnimationFrame(frame);
   }
+  var frameErrs = 0;
   function frame(ts) {
+    try { frameBody(ts); frameErrs = 0; }
+    catch (err) {
+      frameErrs++;
+      console.error("[journey] frame error:", err);
+      if (frameErrs <= 3) {
+        running = false; lastTs = 0;
+        if (engine !== "online" && st.fig) { try { buildSvgScene(); } catch (e2) {} }
+        requestFrame();
+      } else {
+        running = false; st.playing = false;
+        var b = byId("jr-play"); if (b) b.textContent = "▶ 播放一生";
+      }
+    }
+  }
+  function frameBody(ts) {
     if (!lastTs) lastTs = ts;
     var dt = Math.min(64, ts - lastTs);
     lastTs = ts;
@@ -577,7 +593,7 @@
 
     svgEl.innerHTML = s;
     scene = {
-      d: d, total: total, cum: cum, pts: pts,
+      _figId: f.id, d: d, total: total, cum: cum, pts: pts,
       done: byId("jr-done"), soft: byId("jr-done-soft"),
       comet: byId("jr-comet"), core: byId("jr-comet-core"), halo: byId("jr-comet-halo"),
       nodes: $$("#jr-nodes .jr-node", svgEl).map(function (g, i) {
@@ -795,6 +811,7 @@
 
   function renderProgress() {
     if (!st.fig) return;
+    if (engine !== "online" && (!scene || scene._figId !== st.fig.id)) buildSvgScene();
     var idx = st.phase === "travel" ? st.k + st.t : st.k;
     if (engine === "online") { if (map) updateOnlineProgress(idx); return; }
     if (!scene) return;
