@@ -82,7 +82,11 @@ function tailScript(page) {
       "(function(){var i=document.getElementById('jr-search'),b=document.getElementById('jr-search-results');",
       "  i.value='李白'; i.dispatchEvent(new Event('input',{bubbles:true}));",
       "  out.push('SEARCH_LI=' + b.querySelectorAll('.sr-item').length);",
-      "})();"
+      "})();",
+      "(function(){var A=window.JourneyApp; if(!A) return; A.select('libai');",
+      "  var c=document.querySelectorAll('#jr-works-list .jr-work-chip'); out.push('WORKS_CHIPS=' + c.length);",
+      "  if(c[1]){ c[1].click(); out.push('WORK_OPEN=' + ((document.querySelector('.jr-work-head b')||{}).textContent==='《将进酒》' ? 'OK' : 'FAIL')); }",
+      "  A.select('x'); })();"
     ].join("\n"),
     "resources.html": "out.push('DOM_CARDS=' + (document.getElementById('res-grid') ? document.getElementById('res-grid').children.length : -1));",
     "causality.html": "out.push('DOM_EVENTS=' + (document.getElementById('cs-hero-events') ? document.getElementById('cs-hero-events').textContent.trim().slice(0,40) : 'MISSING'));",
@@ -174,6 +178,8 @@ function runPage(browser, page) {
   if (page === "journey.html") {
     if (Number(kv.FIGS) < 100) reasons.push("人物数异常: " + kv.FIGS);
     if (Number(kv.SELECT_ERRS) > 0) reasons.push("人物切换异常: " + kv.SELECT_ERRS);
+    if (Number(kv.WORKS_CHIPS) <= 0) reasons.push("作品 chips 未渲染: " + kv.WORKS_CHIPS);
+    if (kv.WORK_OPEN !== "OK") reasons.push("作品卡未展开: " + kv.WORK_OPEN);
     if ((kv.DASH_FIRST || "-") === (kv.DASH_LAST || "")) reasons.push("行迹未推进: " + kv.DASH_FIRST);
     if ((kv.STATES || "").split(",").length < 2) reasons.push("动画状态未切换: " + kv.STATES);
   } else if (page === "index.html" || page === "resources.html") {

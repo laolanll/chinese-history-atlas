@@ -894,3 +894,12 @@ main { padding: 22px 28px 40px; max-width: 1600px; margin: 0 auto; }
   .tabs-hint { display: none; }
   .hero h1 { font-size: 32px; }
 }
+
+/* ---------- 人物面板 · 代表作品（→ 行迹页定位） ---------- */
+.pp-works { display: flex; flex-wrap: wrap; gap: 7px; }
+.pp-work { display: inline-flex; flex-direction: column; gap: 1px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); text-decoration: none; transition: border-color .18s, background .18s; }
+.pp-work b { font-family: var(--serif); font-size: 13px; letter-spacing: .5px; color: var(--text); font-weight: 500; }
+.pp-work small { font-size: 9.5px; color: var(--text-dim); letter-spacing: .3px; }
+.pp-work:hover { border-color: var(--gold); background: var(--gold-dim); }
+.pp-work:hover b { color: var(--gold-soft); }
+.pp-works-hint { margin-top: 7px; font-size: 10.5px; color: var(--text-dim); letter-spacing: .3px; }

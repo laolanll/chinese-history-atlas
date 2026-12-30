@@ -15,7 +15,8 @@ var FILES = [
   "journey-data-1.js", "journey-data-2.js", "journey-data-3.js",
   "journey-data-4.js", "journey-data-5.js", "journey-data-6.js", "journey-data-7.js",
   "journey-deep.js", "journey-deep-2.js", "journey-deep-3.js",
-  "journey-phys.js"
+  "journey-phys.js",
+  "works-data.js"
 ];
 
 var ctx = { window: {} };
@@ -109,12 +110,37 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
   if (!fs.existsSync(path.join(DIR, f))) err("缺少运行文件：" + f);
 });
 
+/* 人物 ↔ 作品 数据护栏 */
+(function () {
+  var W = ctx.window.WORKS_DATA;
+  if (!W || !W.people) { err("WORKS_DATA 未加载"); return; }
+  var figs = {};
+  D.figures.forEach(function (f) { figs[f.id] = f; });
+  var wp = 0, wn = 0;
+  Object.keys(W.people).forEach(function (pid) {
+    var f = figs[pid];
+    if (!f) { err("作品数据人物 id 不存在：" + pid); return; }
+    var ws = W.people[pid] || [];
+    if (!ws.length) { err("作品数据空列表：" + pid); return; }
+    wp++;
+    ws.forEach(function (w, i) {
+      wn++;
+      if (!w.t || !w.k || !w.d) err("作品字段不全：" + pid + "[" + i + "]");
+      if (w.t && !/^《.*》$/.test(w.t)) err("作品名须带书名号：" + pid + "[" + i + "] " + w.t);
+      if (w.s != null && (w.s < 0 || w.s >= f.steps.length)) err("作品站点越界：" + pid + "[" + i + "] s=" + w.s);
+      if (w.s != null && w.y != null && Math.abs(f.steps[w.s].y - w.y) > 2) warn("作品显式站点与年份相距较远：" + pid + "[" + i + "] " + w.t);
+    });
+  });
+  ctx.WORK_TOTAL = { people: wp, works: wn };
+})();
+
 /* 全史事件、年号、朝代、因果与人物主表护栏 */
 require(path.join(DIR, "tools", "validate-atlas.js"))(ctx, errs, warns);
 
 console.log("== 人物行迹数据校验 ==");
 console.log("人物：" + D.figures.length + " · 站点：" + totalSteps +
   " · 精编：" + deepCount + " 人 / " + deepSteps + " 站（A 级逐站明载 " + gradeA + " 站 / B 级本传编年 " + gradeB + " 站）");
+if (ctx.WORK_TOTAL) console.log("人物作品：" + ctx.WORK_TOTAL.people + " 人 / " + ctx.WORK_TOTAL.works + " 部");
 console.log("用今城市：" + Object.keys(cityUse).length + " · 河流：" + (PHYS.rivers || []).length + " · 名山：" + (PHYS.mountains || []).length);
 if (ERAS && ERAS.packs) {
   var ev = 0;

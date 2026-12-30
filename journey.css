@@ -608,3 +608,31 @@ body.jr-hide-ev .jr-svg .jr-node-halo { display: none; }
 .jr-ev-legend .ev-dot.b { background: transparent; opacity: .75; }
 .jr-ev-legend .ev-dash { display: inline-block; width: 18px; height: 0; border-top: 2px dashed var(--gold); }
 .jr-ev-legend .jr-ev-off { color: var(--text-dim); }
+
+/* ---------- 人物 ↔ 作品 双向链接 ---------- */
+.jr-works { margin-top: 14px; }
+.jr-works .jr-bio-kicker { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.jr-works .jr-bio-kicker small { letter-spacing: 0; font-size: 10px; color: var(--text-dim); opacity: .9; }
+.jr-works-list { display: flex; flex-wrap: wrap; gap: 7px; }
+.jr-work-chip { display: inline-flex; align-items: baseline; gap: 6px; padding: 6px 11px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text-sub); cursor: pointer; font: inherit; transition: border-color .18s, background .18s; }
+.jr-work-chip b { font-family: var(--serif); font-size: 13px; letter-spacing: .5px; color: var(--text); font-weight: 500; }
+.jr-work-chip small { font-size: 9.5px; letter-spacing: .5px; color: var(--text-dim); }
+.jr-work-chip:hover { border-color: var(--gold); }
+.jr-work-chip:hover b { color: var(--gold-soft); }
+.jr-work-chip.active { border-color: var(--gold); background: rgba(212,175,95,.14); }
+.jr-work-chip.active b { color: var(--gold-soft); }
+.jr-work-card { margin-top: 10px; padding: 12px 14px; border: 1px solid rgba(212,175,95,.36); border-left: 3px solid var(--gold); border-radius: 8px; background: var(--surface-2); }
+.jr-work-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
+.jr-work-ico { color: var(--gold); font-size: 12px; }
+.jr-work-head b { font-family: var(--serif); font-size: 16px; letter-spacing: 1px; color: var(--gold-soft); }
+.jr-work-head em { font-style: normal; font-size: 10.5px; color: var(--text-dim); letter-spacing: .5px; }
+.jr-work-close { margin-left: auto; border: none; background: none; color: var(--text-dim); font-size: 16px; line-height: 1; cursor: pointer; padding: 0 2px; }
+.jr-work-close:hover { color: var(--gold-soft); }
+.jr-work-desc { margin: 0 0 9px; font-size: 12.5px; line-height: 1.85; color: var(--text-sub); }
+.jr-work-go { border: 1px solid rgba(212,175,95,.42); background: rgba(212,175,95,.1); color: var(--gold-soft); border-radius: 6px; padding: 5px 11px; font-size: 11px; letter-spacing: .5px; cursor: pointer; font-family: inherit; }
+.jr-work-go:hover { background: rgba(212,175,95,.22); }
+body.light .jr-work-go, body.light .jr-now-work { color: #8a5b12; }
+.jr-now-works { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.jr-now-work { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(212,175,95,.4); background: rgba(212,175,95,.1); color: var(--gold-soft); font-size: 10.5px; cursor: pointer; font-family: inherit; }
+.jr-now-work i { font-style: normal; font-size: 10px; }
+.jr-now-work:hover { background: rgba(212,175,95,.22); }

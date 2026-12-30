@@ -959,6 +959,21 @@
     if (p && p.lifeNote) html += '<div class="pp-section"><h4>生卒考据</h4><p>' + esc(p.lifeNote) + '</p></div>';
     html += '<div class="pp-section"><h4>生平</h4><p>' + esc(p ? p.body : "") + '</p></div>';
     if (p && p.achievement) html += '<div class="pp-section"><h4>主要成就</h4><p>' + esc(p.achievement) + '</p></div>';
+    // 人物 ↔ 作品：直达行迹页并展开作品卡、定位写成它的那一站
+    var wPid = "";
+    if (window.NAV_INDEX && window.NAV_INDEX.people) {
+      var wHit = window.NAV_INDEX.people.filter(function (x) { return x.name === name; })[0];
+      if (wHit) wPid = wHit.id;
+    }
+    var wList = (wPid && window.WORKS_DATA && window.WORKS_DATA.people && window.WORKS_DATA.people[wPid]) || [];
+    if (wList.length) {
+      html += '<div class="pp-section"><h4>代表作品（' + wList.length + '）</h4><div class="pp-works">' +
+        wList.map(function (w, i) {
+          return '<a class="pp-work" href="journey.html?go=work:' + encodeURIComponent(wPid) + ':' + i + '" title="' + esc(w.k + (w.yr ? " · " + w.yr : "") + " · " + w.d) + '">' +
+            '<b>' + esc(w.t) + '</b><small>' + esc(w.k) + (w.yr ? ' · ' + esc(w.yr) : '') + '</small></a>';
+        }).join("") +
+        '</div><div class="pp-works-hint">✍ 点作品 → 去人物行迹页，定位到写成它的那一站</div></div>';
+    }
     if (p && p.relations && p.relations.length) html += '<div class="pp-section"><h4>人物关系</h4><p>' + esc(p.relations.join(" · ")) + '</p></div>';
     html += '<div class="pp-section"><h4>参与事件（' + joined.length + '）</h4>';
     joined.forEach(function (e) {

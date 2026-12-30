@@ -101,6 +101,14 @@
         window.JourneyApp.mode("journey");
         return true;
       }
+      if (t === "work" && PAGE_KEY === "journey" && window.JourneyApp) {
+        // ?go=work:<人物id>:<作品序号> —— 选人物 + 展开作品卡 + 定位关联站
+        var wseg = v.split(":"), wpid = decodeURIComponent(wseg[0]), wi = parseInt(wseg[1], 10) || 0;
+        window.JourneyApp.select(wpid);
+        window.JourneyApp.mode("journey");
+        if (window.JourneyApp.openWork) window.JourneyApp.openWork(wi, true);
+        return true;
+      }
       if (t === "slice" && PAGE_KEY === "journey" && window.JourneyAlt) {
         var yi = window.JourneyAlt.years.indexOf(parseInt(v, 10));
         if (yi < 0) return false;
@@ -218,11 +226,30 @@
         text: (r.name + " " + (r.desc || "") + " " + (r.tags || []).join(" ")).toLowerCase() });
     });
   }
+  /* 人物作品：按「写它的人」建索引，搜作品名或作者名都能直达 */
+  var WORK_N = 0;
+  if (window.WORKS_DATA && window.WORKS_DATA.people) {
+    Object.keys(window.WORKS_DATA.people).forEach(function (pid) {
+      var who = PEOPLE.filter(function (p) { return p.id === pid; })[0];
+      (window.WORKS_DATA.people[pid] || []).forEach(function (w, i) {
+        if (!w || !w.t) return;
+        WORK_N++;
+        ITEMS.push({
+          kind: "作品", badge: "✍", title: w.t,
+          desc: (who ? who.name + " · " : "") + (w.k || "") + (w.yr ? " · " + w.yr : ""),
+          extra: w.d || "",
+          year: w.y != null ? w.y : undefined,
+          url: "journey.html?go=work:" + encodeURIComponent(pid) + ":" + i,
+          text: (w.t + " " + (who ? who.name + " " + who.title : "") + " " + (w.k || "") + " " + (w.yr || "") + " " + (w.d || "")).toLowerCase()
+        });
+      });
+    });
+  }
 
   /* ---------- 命令面板 UI ---------- */
   var mask, input, list, curKind = "全部", cur = [], sel = 0;
   var onlyUnknownLife = false;
-  var KINDS = ["全部", "人物行迹", "史事", "朝代", "专题路线", "页面", "典藏"];
+  var KINDS = ["全部", "人物行迹", "作品", "史事", "朝代", "专题路线", "页面", "典藏"];
   var UNKNOWN_LIFE = (window.ERA_DATA && window.ERA_DATA.people || []).filter(function (p) {
     return !p.born || !p.died;
   }).map(function (p) {
@@ -253,12 +280,12 @@
     mask.innerHTML =
       '<div id="nav-hub" role="dialog" aria-label="统一导航">' +
         '<div class="nh-input-row"><span class="nh-ico">⌕</span>' +
-          '<input id="nh-input" type="text" autocomplete="off" placeholder="搜人物、史事、朝代、专题路线… 例：赤壁 / 李白 / 丝路 / 755">' +
+          '<input id="nh-input" type="text" autocomplete="off" placeholder="搜人物、作品、史事、朝代、路线… 例：李白 / 赤壁赋 / 755">' +
           '<button class="nh-esc" title="关闭">ESC</button></div>' +
         '<div class="nh-chips" id="nh-chips"></div>' +
         '<div id="nh-list"></div>' +
         '<div class="nh-foot"><span><kbd>↑</kbd><kbd>↓</kbd> 选择 <kbd>↵</kbd> 跳转 <kbd>ESC</kbd> 关闭</span>' +
-          '<span>索引 ' + EVENTS.length + " 史事 · " + PEOPLE.length + " 行迹人物 · " + ERAS.length + " 朝代</span></div>" +
+          '<span>索引 ' + EVENTS.length + " 史事 · " + PEOPLE.length + " 行迹人物 · " + WORK_N + " 作品 · " + ERAS.length + " 朝代</span></div>" +
       "</div>";
     document.body.appendChild(mask);
     input = byId("nh-input");
@@ -306,7 +333,7 @@
     return hit === parts.length ? 20 : 0;
   }
 
-  var WEIGHT = { "页面": 100, "专题路线": 92, "朝代": 84, "人物行迹": 74, "史事": 50, "典藏": 40 };
+  var WEIGHT = { "页面": 100, "专题路线": 92, "朝代": 84, "人物行迹": 74, "作品": 58, "史事": 50, "典藏": 40 };
   function rank(it, qq) {
     var q = qq === undefined ? "" : qq;
     var s = score(it, q);

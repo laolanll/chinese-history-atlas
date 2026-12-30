@@ -51,6 +51,90 @@
   var META = (ERA.meta || []).filter(function (m) { return PACKS[m.key]; });
   var GEO = window.GEO_DATA;
 
+  /* ---------- 人物 ↔ 作品 双向链接 ---------- */
+  // 数据在 works-data.js：按人物 id 存作品；作品可用 s 显式指站，或按 y 就近匹配（相差 ≤1 年）
+  function worksOf(fig) {
+    var D = window.WORKS_DATA && window.WORKS_DATA.people;
+    return (D && D[fig.id]) || [];
+  }
+  function workStation(fig, w) {
+    if (w.s != null && fig.steps[w.s]) return w.s;
+    if (w.y == null) return -1;
+    var best = -1, bd = 2;
+    for (var i = 0; i < fig.steps.length; i++) {
+      var d = Math.abs(fig.steps[i].y - w.y);
+      if (d < bd) { bd = d; best = i; }
+    }
+    return best;
+  }
+  function renderWorks(fig) {
+    var box = byId("jr-works"), list = byId("jr-works-list"), card = byId("jr-work-card");
+    if (!box) return;
+    var ws = worksOf(fig);
+    box.classList.toggle("hidden", !ws.length);
+    st.work = -1;
+    if (card) card.classList.add("hidden");
+    if (!ws.length) return;
+    list.innerHTML = ws.map(function (w, i) {
+      var si = workStation(fig, w);
+      var tip = w.k + (w.yr ? " · " + w.yr : "") + (si >= 0 ? " · 对应行迹第 " + (si + 1) + " 站" : "");
+      return '<button class="jr-work-chip" data-work="' + i + '" title="' + esc(tip) + '">' +
+        "<b>" + esc(w.t) + "</b><small>" + esc(w.k) + "</small></button>";
+    }).join("");
+    $$("[data-work]", list).forEach(function (el) {
+      el.addEventListener("click", function () { openWork(parseInt(el.getAttribute("data-work"), 10), true); });
+    });
+  }
+  // i：作品序号；locate=true 时同时暂停动画并跳到写成它的那一站
+  function openWork(i, locate) {
+    var fig = st.fig; if (!fig) return;
+    var ws = worksOf(fig), w = ws[i];
+    if (!w) return;
+    var card = byId("jr-work-card");
+    var si = workStation(fig, w);
+    st.work = i;
+    $$("#jr-works-list [data-work]").forEach(function (el) {
+      el.classList.toggle("active", parseInt(el.getAttribute("data-work"), 10) === i);
+    });
+    if (card) {
+      card.classList.remove("hidden");
+      card.innerHTML =
+        '<div class="jr-work-head"><span class="jr-work-ico">✍</span><b>' + esc(w.t) + "</b>" +
+        "<em>" + esc(w.k) + (w.yr ? " · " + esc(w.yr) : "") + "</em>" +
+        '<button class="jr-work-close" title="收起">×</button></div>' +
+        '<p class="jr-work-desc">' + esc(w.d) + "</p>" +
+        '<div class="jr-work-link">' + (si >= 0
+          ? '<button class="jr-work-go" data-go-step="' + si + '">◈ 定位到第 ' + (si + 1) + " 站 · " + esc(fig.steps[si].title) + "（" + esc(yearShort(fig.steps[si].y)) + "）</button>"
+          : '<button class="jr-work-go" data-go-step="-1">◈ 看 ' + esc(fig.name) + " 一生行迹</button>") + "</div>";
+      card.querySelector(".jr-work-close").addEventListener("click", function () {
+        card.classList.add("hidden");
+        st.work = -1;
+        $$("#jr-works-list [data-work]").forEach(function (el) { el.classList.remove("active"); });
+      });
+      card.querySelector(".jr-work-go").addEventListener("click", function () {
+        var s = parseInt(this.getAttribute("data-go-step"), 10);
+        if (s >= 0) { pause(); jumpTo(s); }
+        else { pause(); jumpTo(0); }
+      });
+    }
+    if (locate && si >= 0) { pause(); jumpTo(si); }
+  }
+  // 浮卡反链：当前站恰好写成某部作品时，在站点浮卡里挂上作品快捷入口
+  function renderNowWorks(fig, idx) {
+    var el = byId("jr-now-works");
+    if (!el) return;
+    var ws = worksOf(fig), hit = [];
+    ws.forEach(function (w, i) { if (workStation(fig, w) === idx) hit.push(i); });
+    el.classList.toggle("hidden", !hit.length);
+    if (!hit.length) { el.innerHTML = ""; return; }
+    el.innerHTML = hit.map(function (i) {
+      return '<button class="jr-now-work" data-now-work="' + i + '"><i>✍</i>' + esc(ws[i].t) + "</button>";
+    }).join("");
+    $$("[data-now-work]", el).forEach(function (b) {
+      b.addEventListener("click", function () { openWork(parseInt(b.getAttribute("data-now-work"), 10), false); });
+    });
+  }
+
   // 民国与新中国的人物按「现代」处理：只用今地图、地图上只标今天的地名
   var MODERN_ERAS = { minguo: 1, xinzhongguo: 1 };
 
@@ -272,6 +356,7 @@
     });
     renderSources(f);
     renderEvidenceLegend();
+    renderWorks(f);
   }
   function renderSources(f) {
     var box = byId("jr-sources");
@@ -317,6 +402,7 @@
     if (phEl) { phEl.classList.toggle("hidden", !f.deep); phEl.textContent = s.phase ? "◈ " + s.phase : ""; }
     if (srcEl) { srcEl.classList.toggle("hidden", !f.deep || !s.src); srcEl.textContent = s.src ? "史料 · " + s.src : ""; }
     byId("jr-now-text").textContent = s.text;
+    renderNowWorks(f, idx);
     syncBioActive();
     syncTimeline();
     updateNodeState();
@@ -1333,6 +1419,7 @@
       if (f) selectEra(f.era, f.id);
     },
     play: play, pause: pause, next: nextStation, prev: prevStation, jump: jumpTo, mode: switchMode,
+    openWork: openWork, worksOf: function (id) { var f = figures.filter(function (x) { return x.id === id; })[0]; return f ? worksOf(f) : []; },
     rebuildOnline: rebuildOnline, clearOnline: function () {
       if (!onlineOK || !mLayers) return;
       Object.keys(mLayers).forEach(function (k) {

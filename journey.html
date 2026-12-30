@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>人物行迹 · 一生舆图</title>
-<link rel="stylesheet" href="style.css?v=814b6753">
+<link rel="stylesheet" href="style.css?v=91a95b1f">
 <link rel="stylesheet" href="resources.css?v=dd226b74">
 <link rel="stylesheet" href="geo.css?v=e8197b9b">
-<link rel="stylesheet" href="journey.css?v=53df1d64">
+<link rel="stylesheet" href="journey.css?v=2b388e50">
 <!-- 腾讯地图 GL JS：WorkBuddy 预览走本地代理（前端零 Key）；独立部署可填自行申请的 Key -->
 <script type="text/javascript">
   window._TMapSecurityConfig = {
@@ -53,6 +53,7 @@
 <script src="journey-deep-2.js?v=a2585a40"></script>
 <script src="journey-deep-3.js?v=ee24a582"></script>
 <script src="journey-phys.js?v=00cf5980"></script>
+<script src="works-data.js?v=92b2b332"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 <link rel="stylesheet" href="nav-hub.css?v=e166e501">
 </head>
@@ -172,6 +173,7 @@
               <span class="jr-place-b" id="jr-now-b">今 山东兖州曲阜</span>
             </div>
             <p class="jr-now-text" id="jr-now-text">…</p>
+            <div class="jr-now-works hidden" id="jr-now-works"></div>
             <div class="jr-now-src hidden" id="jr-now-src"></div>
           </div>
 
@@ -237,6 +239,11 @@
         <p id="jr-bio-sum"></p>
         <div class="jr-bio-meta" id="jr-bio-meta"></div>
         <div class="jr-ev-legend" id="jr-ev-legend"></div>
+        <div class="jr-works hidden" id="jr-works">
+          <div class="jr-bio-kicker">WORKS · 代表作 <small>点作品看简介 · 自动定位到写成它的那一站</small></div>
+          <div class="jr-works-list" id="jr-works-list"></div>
+          <div class="jr-work-card hidden" id="jr-work-card"></div>
+        </div>
         <a class="jr-xlink" href="index.html?view=review" style="margin-top:10px">✎ 去自测演武场，答这人的行迹题 ↗</a>
       </div>
         <div class="jr-bio-right">
@@ -279,10 +286,10 @@
 </div>
 <div class="jr-export-toast" id="jr-export-toast"></div>
 
-<script src="journey-app.js?v=6cf121ad"></script>
+<script src="journey-app.js?v=7b85c793"></script>
 <script src="journey-alt.js?v=4237eabf"></script>
 <script src="journey-export.js?v=b8332ee5"></script>
 <script src="nav-index.js?v=f52ca951"></script>
-<script src="nav-hub.js?v=cb89f00f"></script>
+<script src="nav-hub.js?v=1527395c"></script>
 </body>
 </html>
