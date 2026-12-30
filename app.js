@@ -936,6 +936,8 @@
     box.classList.remove("hidden");
     var color = p ? regimeInfo(p.regime).color : "#9aa0ac";
     var age = p && p.born && p.died ? (p.died - p.born) + " 岁" : "—";
+    var life = !p ? "—" : (p.born && p.died ? p.born + "–" + p.died
+      : (p.died ? "生年不详–" + p.died : (p.born ? p.born + "–卒年不详" : "生卒不详")));
     var html = '<div class="pp-head"><div class="pp-avatar" style="background:' + color + '">' + esc(name.charAt(0)) + '</div>' +
       '<div><div class="pp-name">' + esc(name) + '</div>' +
       '<div class="pp-zi">字 · ' + esc(p ? p.zi : "—") + '</div>' +
@@ -943,7 +945,7 @@
     html += '<div class="pp-meta">' +
       '<div><span>势力</span><b>' + esc(p ? p.regime : "—") + '</b></div>' +
       '<div><span>享年</span><b>' + age + '</b></div>' +
-      '<div><span>生卒</span><b>' + (p ? p.born + "–" + p.died : "—") + '</b></div>' +
+      '<div><span>生卒</span><b>' + esc(life) + '</b></div>' +
       '<div><span>籍贯</span><b>' + esc(p ? p.hometown : "—") + '</b></div></div>';
     if (p && p.tags) html += '<div>' + p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>';
     html += '<div class="pp-section"><h4>生平</h4><p>' + esc(p ? p.body : "") + '</p></div>';

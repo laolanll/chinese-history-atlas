@@ -10,6 +10,7 @@ var cp = require("child_process");
 var ROOT = path.resolve(__dirname, "..");
 var steps = [
   ["数据校验", [process.execPath, "validate.js"]],
+  ["统一索引一致性", [process.execPath, "tools/build-nav-index.js", "--check"]],
   ["语法检查", null],
   ["资源版本化", [process.execPath, "tools/version-assets.js", "--check"]],
   ["三份镜像一致性", [process.execPath, "tools/sync-mirrors.js", "--check"]],

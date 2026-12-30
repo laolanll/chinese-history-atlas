@@ -8,6 +8,7 @@
     "validate": "node validate.js",
     "smoke": "node tools/smoke-test.js",
     "version": "node tools/version-assets.js",
+    "index": "node tools/build-nav-index.js",
     "sync": "node tools/sync-mirrors.js"
   }
 }
