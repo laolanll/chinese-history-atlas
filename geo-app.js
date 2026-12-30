@@ -35,6 +35,13 @@
   var ERA = window.ERA_DATA || { packs: {}, meta: [] };
   var PACKS = ERA.packs || {};
   var META = (ERA.meta || []).filter(function (m) { return PACKS[m.key]; });
+  var PERSON_BY_NAME = {};
+  (ERA.people || []).forEach(function (p) { PERSON_BY_NAME[p.name] = p; });
+  function resolvePeople(list) {
+    return (list || []).map(function (x) {
+      return typeof x === "string" ? (PERSON_BY_NAME[x] || { name: x }) : x;
+    });
+  }
   var GEO = window.GEO_DATA;
   var DOMAINS = ["政治", "军事", "文化", "经济", "科技", "其他"];
   var DCOLOR = { "政治": "#d4af5f", "军事": "#e0604c", "文化": "#7aa8e6", "经济": "#6bbf9b", "科技": "#b48ce0", "其他": "#9aa4b2" };
@@ -67,7 +74,7 @@
         if (uniq.length >= 2) routes.push({ id: "rt-" + ei + "-" + idx, event: o, seq: uniq, era: o._era, eraKey: m.key, year: o.year });
       }
     });
-    (p.people || []).forEach(function (p0, idx) {
+    resolvePeople(p.people).forEach(function (p0, idx) {
       var r = GEO.resolve(p0.hometown);
       people.push(Object.assign({}, p0, {
         _eraKey: m.key, _era: p.name || m.name, _ei: ei, _idx: idx,

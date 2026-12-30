@@ -109,6 +109,9 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
   if (!fs.existsSync(path.join(DIR, f))) err("缺少运行文件：" + f);
 });
 
+/* 全史事件、年号、朝代、因果与人物主表护栏 */
+require(path.join(DIR, "tools", "validate-atlas.js"))(ctx, errs, warns);
+
 console.log("== 人物行迹数据校验 ==");
 console.log("人物：" + D.figures.length + " · 站点：" + totalSteps +
   " · 精编：" + deepCount + " 人 / " + deepSteps + " 站（A 级逐站明载 " + gradeA + " 站 / B 级本传编年 " + gradeB + " 站）");
@@ -118,7 +121,10 @@ if (ERAS && ERAS.packs) {
   Object.keys(ERAS.packs).forEach(function (k) { ev += (ERAS.packs[k].events || []).length; });
   console.log("全史事件：" + ev + " · 朝代：" + Object.keys(ERAS.packs).length);
 }
-if (warns.length) console.log("警告 " + warns.length + "：\n" + warns.slice(0, 20).join("\n"));
+var summary = warns.filter(function (w) { return /^年号↔公历|^因果链|^人物主表/.test(w); });
+var detail = warns.filter(function (w) { return !/^年号↔公历|^因果链|^人物主表/.test(w); });
+if (summary.length) console.log("护栏：" + summary.join(" · "));
+if (detail.length) console.log("警告 " + detail.length + "：\n" + detail.slice(0, 20).join("\n"));
 if (errs.length) {
   console.error("错误 " + errs.length + "：\n" + errs.slice(0, 40).join("\n"));
   process.exit(1);

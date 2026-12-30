@@ -1,0 +1,90 @@
+{
+  "YU-16": {
+    "title": "马可·波罗来华",
+    "era": "yuan"
+  },
+  "WD-14": {
+    "title": "后周世宗改革",
+    "era": "wudai"
+  },
+  "XJ-11": {
+    "title": "西晋灭吴·三国归晋",
+    "era": "xijin"
+  },
+  "QG-09": {
+    "title": "太平天国运动",
+    "era": "qing"
+  },
+  "XJ-17": {
+    "title": "左思与《三都赋》",
+    "era": "xijin"
+  },
+  "WD-10": {
+    "title": "石敬瑭割让燕云十六州",
+    "era": "wudai"
+  },
+  "SUI-02": {
+    "title": "隋灭陈统一全国",
+    "era": "sui"
+  },
+  "BS-20": {
+    "title": "王安石变法",
+    "era": "beisong"
+  },
+  "NB-15": {
+    "title": "北魏统一北方",
+    "era": "nanbei"
+  },
+  "NB-21": {
+    "title": "云冈石窟与佛教艺术",
+    "era": "nanbei"
+  },
+  "NB-22": {
+    "title": "贾思勰与《齐民要术》",
+    "era": "nanbei"
+  },
+  "SUI-12": {
+    "title": "隋朝建立",
+    "era": "sui"
+  },
+  "WD-08": {
+    "title": "朱温代唐建梁",
+    "era": "wudai"
+  },
+  "XHAN-23": {
+    "title": "白登之围",
+    "era": "xihan"
+  },
+  "DH-32": {
+    "title": "党锢之祸",
+    "era": "donghan"
+  },
+  "DH-33": {
+    "title": "黄巾起义",
+    "era": "donghan"
+  },
+  "SUI-18": {
+    "title": "科举制创立",
+    "era": "sui"
+  },
+  "NS-23": {
+    "title": "朱熹与理学",
+    "era": "nansong"
+  },
+  "DH-17": {
+    "title": "窦宪北击匈奴与燕然勒功",
+    "era": "donghan"
+  },
+  "BS-18": {
+    "title": "庆历新政",
+    "era": "beisong"
+  },
+  "SUI-21": {
+    "title": "隋炀帝三征高句丽",
+    "era": "sui"
+  },
+  "XHAN-25": {
+    "title": "郡国并行与七国之乱",
+    "era": "xihan"
+  }
+}

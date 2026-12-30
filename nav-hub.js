@@ -116,7 +116,18 @@
         return true;
       }
       if (t === "event") {
-        var e = eventByUid(decodeURIComponent(v));
+        var wantUid = decodeURIComponent(v);
+        var e = eventByUid(wantUid);
+        // 兼容合并前的旧事件深链：旧 ID -> 合并后主事件标题
+        if (!e) {
+          var mergeMap = (window.NAV_INDEX && window.NAV_INDEX.mergedEventIds) || {};
+          var oldKey = wantUid.slice(wantUid.indexOf("-") + 1);
+          var merged = mergeMap[oldKey];
+          if (merged) {
+            var replacement = EVENTS.filter(function (x) { return x.title === merged.title; })[0];
+            if (replacement) e = replacement;
+          }
+        }
         if (!e) return false;
         if (PAGE_KEY === "index") {
           if (window.HistoryApp) {
@@ -210,7 +221,19 @@
 
   /* ---------- 命令面板 UI ---------- */
   var mask, input, list, curKind = "全部", cur = [], sel = 0;
+  var onlyUnknownLife = false;
   var KINDS = ["全部", "人物行迹", "史事", "朝代", "专题路线", "页面", "典藏"];
+  var UNKNOWN_LIFE = (window.ERA_DATA && window.ERA_DATA.people || []).filter(function (p) {
+    return !p.born || !p.died;
+  }).map(function (p) {
+    return {
+      kind: "人物档案", badge: "考", title: p.name,
+      desc: (p.role || "人物") + " · " + (p.regime || (p.eras || []).join("/")),
+      extra: (p.born ? p.born + "–卒年不详" : (p.died ? "生年不详–" + p.died : "生卒不详")) + (p.lifeNote ? " · " + p.lifeNote.slice(0, 40) : ""),
+      url: "index.html?person=" + encodeURIComponent(p.name),
+      text: (p.name + " " + (p.role || "") + " " + (p.lifeNote || "") + " " + (p.body || "")).toLowerCase()
+    };
+  });
 
   function ensureUI() {
     if (byId("nav-hub-mask")) return;
@@ -256,10 +279,17 @@
     var box = byId("nh-chips");
     box.innerHTML = KINDS.map(function (k) {
       return '<button class="nh-chip' + (k === curKind ? " active" : "") + '" data-k="' + k + '">' + k + "</button>";
-    }).join("");
+    }).join("") + (UNKNOWN_LIFE.length ? '<button class="nh-chip' + (onlyUnknownLife ? " active" : "") +
+      '" data-filter="unknown" title="筛选生卒年不详、有考据说明的人物">生卒不详 ' + UNKNOWN_LIFE.length + "</button>" : "");
     box.querySelectorAll(".nh-chip").forEach(function (b) {
       b.addEventListener("click", function () {
-        curKind = b.getAttribute("data-k"); sel = 0; renderChips(); render();
+        if (b.getAttribute("data-filter") === "unknown") {
+          onlyUnknownLife = !onlyUnknownLife;
+        } else {
+          curKind = b.getAttribute("data-k");
+          onlyUnknownLife = false;
+        }
+        sel = 0; renderChips(); render();
       });
     });
   }
@@ -286,8 +316,9 @@
 
   function render() {
     var q = input.value.trim().toLowerCase();
-    cur = ITEMS.filter(function (it) {
-      if (curKind !== "全部" && it.kind !== curKind) return false;
+    var source = onlyUnknownLife ? UNKNOWN_LIFE : ITEMS;
+    cur = source.filter(function (it) {
+      if (!onlyUnknownLife && curKind !== "全部" && it.kind !== curKind) return false;
       return score(it, q) > 0;
     }).map(function (it) { return { it: it, s: rank(it) }; })
       .sort(function (a, b) { return b.s - a.s || (a.it.year || 9999) - (b.it.year || 9999); })

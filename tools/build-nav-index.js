@@ -45,7 +45,9 @@ var people = figures.map(function (p) {
   };
 });
 
-var out = "window.NAV_INDEX = " + JSON.stringify({ people: people }) + ";\n";
+var mergeFile = path.join(ROOT, "tools", "merged-event-ids.json");
+var mergedEventIds = fs.existsSync(mergeFile) ? JSON.parse(fs.readFileSync(mergeFile, "utf8")) : {};
+var out = "window.NAV_INDEX = " + JSON.stringify({ people: people, mergedEventIds: mergedEventIds }) + ";\n";
 var target = path.join(ROOT, "nav-index.js");
 if (process.argv.indexOf("--check") >= 0) {
   var cur = fs.readFileSync(target, "utf8");

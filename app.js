@@ -6,6 +6,13 @@
   var ERA_DATA = window.ERA_DATA || { packs: {}, meta: [] };
   var currentEra = "sanguo";
   var DATA = window.HISTORY_DATA || { events: [], people: [], domains: [], works: [] };
+  var PERSON_BY_NAME = {};
+  (ERA_DATA.people || []).forEach(function (p) { PERSON_BY_NAME[p.name] = p; });
+  function resolvePeople(list) {
+    return (list || []).map(function (x) {
+      return typeof x === "string" ? (PERSON_BY_NAME[x] || { name: x }) : x;
+    });
+  }
 
   // 当前朝代数据集（可由首页切换）
   var events = [], people = [], domains = [], works = [];
@@ -28,7 +35,7 @@
     currentEra = key;
     DATA = pack;
     events = (pack.events || []).slice().sort(function (a, b) { return a.year - b.year; });
-    people = pack.people || [];
+    people = resolvePeople(pack.people);
     domains = pack.domains || [];
     works = pack.works || [];
     REGIMES = (pack.regimes && pack.regimes.length) ? pack.regimes :
@@ -929,7 +936,8 @@
 
   /* ---------- 人物面板 ---------- */
   function showPerson(name) {
-    var p = people.filter(function (x) { return x.name === name; })[0];
+    var p = people.filter(function (x) { return x.name === name; })[0] ||
+      (ERA_DATA.people || []).filter(function (x) { return x.name === name; })[0];
     var joined = events.filter(function (e) { return (e.people || []).indexOf(name) >= 0; });
     var box = byId("person-panel");
     if (!box) return;
@@ -948,6 +956,7 @@
       '<div><span>生卒</span><b>' + esc(life) + '</b></div>' +
       '<div><span>籍贯</span><b>' + esc(p ? p.hometown : "—") + '</b></div></div>';
     if (p && p.tags) html += '<div>' + p.tags.map(function (t) { return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>';
+    if (p && p.lifeNote) html += '<div class="pp-section"><h4>生卒考据</h4><p>' + esc(p.lifeNote) + '</p></div>';
     html += '<div class="pp-section"><h4>生平</h4><p>' + esc(p ? p.body : "") + '</p></div>';
     if (p && p.achievement) html += '<div class="pp-section"><h4>主要成就</h4><p>' + esc(p.achievement) + '</p></div>';
     if (p && p.relations && p.relations.length) html += '<div class="pp-section"><h4>人物关系</h4><p>' + esc(p.relations.join(" · ")) + '</p></div>';
@@ -1070,4 +1079,9 @@
   renderHome();
   renderTimeline();
   switchView("home"); // 首页总时间轴为默认入口
+  // 支持 ?person=姓名 直达人物档案（统一搜索「生卒不详」筛选使用）
+  try {
+    var _pn = new URLSearchParams(location.search).get("person");
+    if (_pn) { switchView("network"); showPerson(_pn); }
+  } catch (e) {}
 })();
