@@ -232,7 +232,7 @@
     Object.keys(window.WORKS_DATA.people).forEach(function (pid) {
       var who = PEOPLE.filter(function (p) { return p.id === pid; })[0];
       (window.WORKS_DATA.people[pid] || []).forEach(function (w, i) {
-        if (!w || !w.t) return;
+        if (!w || !w.t || w.none) return; // 无著述说明不建作品搜索条目
         WORK_N++;
         ITEMS.push({
           kind: "作品", badge: "✍", title: w.t,

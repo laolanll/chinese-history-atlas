@@ -77,8 +77,8 @@
     if (!ws.length) return;
     list.innerHTML = ws.map(function (w, i) {
       var si = workStation(fig, w);
-      var tip = w.k + (w.yr ? " · " + w.yr : "") + (si >= 0 ? " · 对应行迹第 " + (si + 1) + " 站" : "");
-      return '<button class="jr-work-chip" data-work="' + i + '" title="' + esc(tip) + '">' +
+      var tip = (w.none ? "无个人著述传世 · 事迹见史传本传" : w.k + (w.yr ? " · " + w.yr : "")) + (si >= 0 ? " · 对应行迹第 " + (si + 1) + " 站" : "");
+      return '<button class="jr-work-chip' + (w.none ? " is-none" : "") + '" data-work="' + i + '" title="' + esc(tip) + '">' +
         "<b>" + esc(w.t) + "</b><small>" + esc(w.k) + "</small></button>";
     }).join("");
     $$("[data-work]", list).forEach(function (el) {

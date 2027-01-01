@@ -636,3 +636,6 @@ body.light .jr-work-go, body.light .jr-now-work { color: #8a5b12; }
 .jr-now-work { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 12px; border: 1px solid rgba(212,175,95,.4); background: rgba(212,175,95,.1); color: var(--gold-soft); font-size: 10.5px; cursor: pointer; font-family: inherit; }
 .jr-now-work i { font-style: normal; font-size: 10px; }
 .jr-now-work:hover { background: rgba(212,175,95,.22); }
+.jr-work-chip.is-none { border-style: dashed; background: transparent; }
+.jr-work-chip.is-none b { font-family: inherit; font-size: 12px; letter-spacing: .3px; color: var(--text-dim); font-weight: 400; }
+.jr-work-chip.is-none.active { border-color: var(--gold); background: rgba(212,175,95,.08); }

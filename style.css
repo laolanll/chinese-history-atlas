@@ -903,3 +903,5 @@ main { padding: 22px 28px 40px; max-width: 1600px; margin: 0 auto; }
 .pp-work:hover { border-color: var(--gold); background: var(--gold-dim); }
 .pp-work:hover b { color: var(--gold-soft); }
 .pp-works-hint { margin-top: 7px; font-size: 10.5px; color: var(--text-dim); letter-spacing: .3px; }
+.pp-work.is-none { border-style: dashed; background: transparent; }
+.pp-work.is-none b { font-family: inherit; font-size: 12px; letter-spacing: .3px; color: var(--text-dim); font-weight: 400; }

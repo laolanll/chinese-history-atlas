@@ -967,12 +967,13 @@
     }
     var wList = (wPid && window.WORKS_DATA && window.WORKS_DATA.people && window.WORKS_DATA.people[wPid]) || [];
     if (wList.length) {
-      html += '<div class="pp-section"><h4>代表作品（' + wList.length + '）</h4><div class="pp-works">' +
+      var wReal = wList.filter(function (w) { return !w.none; }).length;
+      html += '<div class="pp-section"><h4>' + (wReal ? '代表作品（' + wReal + '）' : '著述') + '</h4><div class="pp-works">' +
         wList.map(function (w, i) {
-          return '<a class="pp-work" href="journey.html?go=work:' + encodeURIComponent(wPid) + ':' + i + '" title="' + esc(w.k + (w.yr ? " · " + w.yr : "") + " · " + w.d) + '">' +
-            '<b>' + esc(w.t) + '</b><small>' + esc(w.k) + (w.yr ? ' · ' + esc(w.yr) : '') + '</small></a>';
+          return '<a class="pp-work' + (w.none ? ' is-none' : '') + '" href="journey.html?go=work:' + encodeURIComponent(wPid) + ':' + i + '" title="' + esc((w.none ? "" : w.k + (w.yr ? " · " + w.yr : "") + " · ") + w.d) + '">' +
+            '<b>' + esc(w.t) + '</b><small>' + esc(w.none ? w.d.slice(0, 16) + '…' : w.k + (w.yr ? ' · ' + w.yr : '')) + '</small></a>';
         }).join("") +
-        '</div><div class="pp-works-hint">✍ 点作品 → 去人物行迹页，定位到写成它的那一站</div></div>';
+        '</div><div class="pp-works-hint">' + (wReal ? '✍ 点作品 → 去人物行迹页，定位到写成它的那一站' : '此人物无个人著述传世，点开看史传所记') + '</div></div>';
     }
     if (p && p.relations && p.relations.length) html += '<div class="pp-section"><h4>人物关系</h4><p>' + esc(p.relations.join(" · ")) + '</p></div>';
     html += '<div class="pp-section"><h4>参与事件（' + joined.length + '）</h4>';

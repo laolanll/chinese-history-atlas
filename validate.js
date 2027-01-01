@@ -116,7 +116,7 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
   if (!W || !W.people) { err("WORKS_DATA 未加载"); return; }
   var figs = {};
   D.figures.forEach(function (f) { figs[f.id] = f; });
-  var wp = 0, wn = 0;
+  var wp = 0, wn = 0, wnone = 0;
   Object.keys(W.people).forEach(function (pid) {
     var f = figs[pid];
     if (!f) { err("作品数据人物 id 不存在：" + pid); return; }
@@ -124,6 +124,7 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
     if (!ws.length) { err("作品数据空列表：" + pid); return; }
     wp++;
     ws.forEach(function (w, i) {
+      if (w.none) { wnone++; if (!w.d) err("无著述说明缺内容：" + pid); return; }
       wn++;
       if (!w.t || !w.k || !w.d) err("作品字段不全：" + pid + "[" + i + "]");
       if (w.t && !/^《.*》$/.test(w.t)) err("作品名须带书名号：" + pid + "[" + i + "] " + w.t);
@@ -131,7 +132,7 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
       if (w.s != null && w.y != null && Math.abs(f.steps[w.s].y - w.y) > 2) warn("作品显式站点与年份相距较远：" + pid + "[" + i + "] " + w.t);
     });
   });
-  ctx.WORK_TOTAL = { people: wp, works: wn };
+  ctx.WORK_TOTAL = { people: wp, works: wn, none: wnone };
 })();
 
 /* 全史事件、年号、朝代、因果与人物主表护栏 */
@@ -140,7 +141,7 @@ require(path.join(DIR, "tools", "validate-atlas.js"))(ctx, errs, warns);
 console.log("== 人物行迹数据校验 ==");
 console.log("人物：" + D.figures.length + " · 站点：" + totalSteps +
   " · 精编：" + deepCount + " 人 / " + deepSteps + " 站（A 级逐站明载 " + gradeA + " 站 / B 级本传编年 " + gradeB + " 站）");
-if (ctx.WORK_TOTAL) console.log("人物作品：" + ctx.WORK_TOTAL.people + " 人 / " + ctx.WORK_TOTAL.works + " 部");
+if (ctx.WORK_TOTAL) console.log("人物作品：" + ctx.WORK_TOTAL.people + " 人 / " + ctx.WORK_TOTAL.works + " 部（另有无著述说明 " + ctx.WORK_TOTAL.none + " 人）");
 console.log("用今城市：" + Object.keys(cityUse).length + " · 河流：" + (PHYS.rivers || []).length + " · 名山：" + (PHYS.mountains || []).length);
 if (ERAS && ERAS.packs) {
   var ev = 0;
