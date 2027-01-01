@@ -164,6 +164,28 @@ module.exports = function checkAtlas(ctx, errs, warns) {
   });
   warns.push("因果链已核验 " + causal + " 条边");
 
+  /* 因果图不得成环（成环会让「最长链」「历史假如」与溯源推演失真） */
+  (function () {
+    var adj = {}, color = {}, stack = [];
+    allEvents.forEach(function (o) {
+      (o.e.cause || []).forEach(function (t) {
+        if (!byTitle[t]) return;
+        (adj[t] = adj[t] || []).push(o.e.title);
+      });
+    });
+    function dfs(t) {
+      color[t] = 1; stack.push(t);
+      (adj[t] || []).forEach(function (n) {
+        if (color[n] === 1) {
+          var i = stack.indexOf(n);
+          errs.push("因果成环：" + stack.slice(i).concat(n).join(" → "));
+        } else if (!color[n] && byTitle[n]) dfs(n);
+      });
+      stack.pop(); color[t] = 2;
+    }
+    allEvents.forEach(function (o) { if (!color[o.e.title]) dfs(o.e.title); });
+  })();
+
   /* 人物单一主表与档案一致性 */
   var master = E.people || [];
   var M = {};

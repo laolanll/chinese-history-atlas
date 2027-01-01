@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="causality.css?v=b68d04a3">
 <link rel="stylesheet" href="nav-hub.css?v=e166e501">
 <script src="data.js?v=32ca46fd"></script>
-<script src="eras.js?v=a51e0e7f"></script>
+<script src="eras.js?v=d2c3d6eb"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
 </head>
 <body>
@@ -36,8 +36,8 @@
     <a class="icon-btn" href="resources.html" title="前往文脉藏阁">✦</a>
     <button id="btn-theme" class="icon-btn" title="切换明暗主题">☾</button>
     <div class="stat-strip">
-      <div class="stat"><b id="cs-count">717</b><span>史事</span></div>
-      <div class="stat"><b id="cs-edge-count">565</b><span>因果</span></div>
+      <div class="stat"><b id="cs-count">689</b><span>史事</span></div>
+      <div class="stat"><b id="cs-edge-count">556</b><span>因果</span></div>
     </div>
   </div>
 </header>
@@ -56,7 +56,7 @@
       <div class="res-hero-left">
         <div class="res-kicker">THE CAUSAL LOOM · 经为纪年，纬为因果</div>
         <h2>史脉织机<span> · 一件事如何撬动另一件事</span></h2>
-        <p>时间轴告诉你「先后」，这张网告诉你「缘由」。以公元纪年为经、<b id="cs-hero-edges">565</b> 条因果为纬，把 <b id="cs-hero-events">717</b> 件史事织成命运之网。点任一节点，向前溯源、向后推演，或做一次「历史假如」。</p>
+        <p>时间轴告诉你「先后」，这张网告诉你「缘由」。以公元纪年为经、<b id="cs-hero-edges">556</b> 条因果为纬，把 <b id="cs-hero-events">689</b> 件史事织成命运之网。点任一节点，向前溯源、向后推演，或做一次「历史假如」。</p>
       </div>
       <div class="res-hero-actions">
         <button class="btn-gold" id="btn-longest">✦ 最长因果链</button>
@@ -114,11 +114,11 @@
       <div class="tool-group"><span class="tool-label">排序</span>
         <button class="mini-btn active" data-sort="sum">总枢纽度</button>
         <button class="mini-btn" data-sort="out">撬动后世（出度）</button>
-        <button class="mini-btn" data-sort="in">承前启后（入度）</button>
+        <button class="mini-btn" data-sort="in">承前（入度）</button>
       </div>
       <div class="tool-group"><span class="tool-label">范围</span><div class="chips" id="cs-hub-eras"></div></div>
     </div>
-    <div class="cs-hub-note">枢纽度＝该事件直接引发的史事数（出度）＋直接由之而起的史事数（入度）。数值越高，越像牵一发而动全身的织机主枢。</div>
+    <div class="cs-hub-note">枢纽度＝该事件直接引发的史事数（出度）＋直接引发它的前因数（入度）。数值越高，越像牵一发而动全身的织机主枢。</div>
     <div class="cs-hub-grid" id="cs-hub-grid"></div>
   </section>
 </main>
@@ -133,7 +133,7 @@
   <div class="cs-drawer-body" id="cs-dr-body"></div>
 </aside>
 
-<script src="causality-app.js?v=508023aa"></script>
+<script src="causality-app.js?v=4a01e04a"></script>
 <script src="works-data.js?v=b9321f98"></script>
 <script src="nav-index.js?v=f52ca951"></script>
 <script src="nav-hub.js?v=b3f0a3d7"></script>

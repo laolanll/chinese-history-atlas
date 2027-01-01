@@ -1,6 +1,6 @@
 /* ============================================================
    史脉织机 · 经纬因果推演
-   经＝公元纪年与朝代，纬＝事件间 565 条结构化因果
+   经＝公元纪年与朝代，纬＝事件间 556 条结构化因果
    纯静态、离线 file:// 可用，数据直接复用 data.js / eras.js
    ============================================================ */
 (function () {
@@ -243,7 +243,8 @@
   var state = {
     tx: 0, ty: 0, tk: 0.5, txT: 0, tyT: 0, tkT: 0.5,
     moved: false, focus: null, causal: "ripple", depth: 2,
-    route: null, routeStep: 0, routeTimer: null, era: null
+    route: null, routeStep: 0, routeTimer: null, era: null,
+    _pathNodes: {}, mode: "map"
   };
 
   function clampTk(k) { return Math.max(0.18, Math.min(3.2, k)); }
@@ -312,9 +313,9 @@
 
   var drag = null;
   stage.addEventListener("mousedown", function (ev) {
+    state.moved = false;
     if (ev.target.closest(".cs-node")) return;
     drag = { x: ev.clientX, y: ev.clientY, tx: state.txT, ty: state.tyT };
-    state.moved = false;
   });
   window.addEventListener("mousemove", function (ev) {
     if (!drag) return;
@@ -463,43 +464,44 @@
   });
 
   /* ---------- 长链巡礼 ---------- */
-  function longestFrom(start, eraFilter) {
+  function longestFrom(start, eraSet) {
     var best = [], seen = {};
     function dfs(t, path) {
       if (path.length > best.length) best = path.slice();
-      if (path.length >= 14) return;
       (out[t] || []).forEach(function (n) {
         if (seen[n]) return;
-        if (eraFilter && byTitle[n]._eraKey !== eraFilter) return;
+        if (eraSet && eraSet.indexOf(byTitle[n]._eraKey) < 0) return;
         seen[n] = 1; path.push(n); dfs(n, path); path.pop(); delete seen[n];
       });
     }
     seen[start] = 1; dfs(start, [start]); delete seen[start];
     return best;
   }
-  function bestChain(eraKey, fromTitle) {
-    var pool = eraKey ? events.filter(function (e) { return e._eraKey === eraKey; }) : events;
+  function bestChain(eras) {
+    var set = eras && eras.length ? eras : null;
+    var pool = set ? events.filter(function (e) { return set.indexOf(e._eraKey) >= 0; }) : events;
     var best = [];
     pool.forEach(function (e) {
-      var c = longestFrom(e.title, eraKey);
+      var c = longestFrom(e.title, set);
       if (c.length > best.length) best = c;
     });
     return best;
   }
   var ROUTE_DEFS = [
-    { key: "sanguo", label: "三国 · 从黄巾到钟会", en: "THREE KINGDOMS" },
-    { key: "qin", label: "秦汉 · 变法到一统", en: "QIN & HAN" },
-    { key: "tang", label: "隋唐 · 盛世之兴", en: "SUI & TANG" },
-    { key: "qing", label: "晚清 · 变局之链", en: "LATE QING" }
+    { key: "sanguo", eras: ["sanguo"], label: "三国 · 群雄逐鹿与三国归晋", en: "THREE KINGDOMS" },
+    { key: "qinhan", eras: ["zhanguo", "qin"], label: "战国秦 · 从变法到一统", en: "WARRING STATES & QIN" },
+    { key: "tang", eras: ["sui", "tang"], label: "唐 · 盛世之兴", en: "TANG DYNASTY" },
+    { key: "qing", eras: ["qing"], label: "清 · 变局之链", en: "QING DYNASTY" }
   ];
   var routes = ROUTE_DEFS.map(function (r, i) {
-    var chain = bestChain(r.key);
+    var chain = bestChain(r.eras);
     return { id: "r" + i, label: r.label, en: r.en, chain: chain, eraKey: r.key };
   }).filter(function (r) { return r.chain.length >= 3; });
   routes.sort(function (a, b) { return b.chain.length - a.chain.length; });
-  // 若某朝代链太短，用全史最长链补位
+  // 全史最长链：既可作为补位卡片，也供「最长因果链」按钮直达
   var globalLongest = bestChain(null);
-  if (routes.length < 4) routes.push({ id: "r-all", label: "全史 · 最长因果链", en: "LONGEST CHAIN", chain: globalLongest, eraKey: null });
+  var longestRoute = { id: "r-all", label: "全史 · 最长因果链", en: "LONGEST CHAIN", chain: globalLongest, eraKey: null };
+  if (routes.length < 4) routes.push(longestRoute);
 
   var routeBar = byId("cs-route-bar");
   routes.slice(0, 4).forEach(function (r, i) {
@@ -520,7 +522,10 @@
     routeDetail.classList.remove("hidden");
     renderRoute();
     state.routeTimer = setInterval(function () {
-      if (state.routeStep >= r.chain.length - 1) { stopRoute(); return; }
+      if (state.routeStep >= r.chain.length - 1) {
+        clearInterval(state.routeTimer); state.routeTimer = null;
+        return;
+      }
       state.routeStep++;
       renderRoute();
     }, 560);
@@ -559,8 +564,7 @@
     routeDetail.classList.add("hidden");
   }
   byId("btn-longest").addEventListener("click", function () {
-    var r = routes.filter(function (x) { return x.chain.length === Math.max.apply(null, routes.map(function (y) { return y.chain.length; })); })[0];
-    startRoute(r || routes[0]);
+    startRoute(longestRoute);
     switchMode("map");
   });
   byId("btn-reset-map").addEventListener("click", function () {
@@ -613,8 +617,13 @@
   function runWhatIf(v) {
     var box = byId("cs-whatif-res");
     if (!box) return;
-    if (!out[v.title].length && !inn[v.title].length) {
+    var outs = out[v.title].length, ins = inn[v.title].length;
+    if (!outs && !ins) {
       box.innerHTML = '<div class="wi-res">此事件在现有因果网中尚无连线，无从推演。</div>'; return;
+    }
+    if (!outs) {
+      box.innerHTML = '<div class="wi-res">「<b>' + esc(v.title) + '</b>」处在因果网的末端，并无后续史事由它引发；抽去它只会让自身的 <b>' + ins +
+        '</b> 条前因失去落点，不影响后世走向。</div>'; return;
     }
     // 删掉 v 后，从 v 的下游出发，找出所有「不再有任何非 v 因果源头」的史事
     var reach = {}, q = out[v.title].slice();
@@ -637,7 +646,7 @@
       if (!hasRoot) affected.push(t);
     });
     affected.sort(function (a, b) { return byTitle[a].year - byTitle[b].year; });
-    var broken = out[v.title].length + (inn[v.title].length ? 1 : 0);
+    var broken = outs + ins;
     var s = '<div class="wi-res">若抽去「<b>' + esc(v.title) + '</b>」，将直接断开 <b>' + broken +
       '</b> 条因果衔接；其中 <b>' + affected.length + '</b> 件后续史事将失去全部因果源头，成为无根之木。</div>';
     if (affected.length) {
@@ -659,13 +668,14 @@
   var hubSort = "sum", hubEra = "";
   function renderHub() {
     var list = events.filter(function (e) { return e._hub > 0 && (!hubEra || e._eraKey === hubEra); });
-    list.sort(function (a, b) { return (b[hubSort] - a[hubSort]) || (b._hub - a._hub) || (a.year - b.year); });
+    var key = hubSort === "out" ? "_out" : (hubSort === "in" ? "_in" : "_hub");
+    list.sort(function (a, b) { return (b[key] - a[key]) || (b._hub - a._hub) || (a.year - b.year); });
     var h = "";
     list.slice(0, 60).forEach(function (e, i) {
       h += '<div class="cs-hub-card" data-hub="' + esc(e.title) + '"><div class="rank">' + (i + 1) + '</div>' +
         '<div class="hc-era">' + esc(e._era) + ' · ' + yearText(e.year) + '</div>' +
         '<h3>' + esc(e.title) + '</h3><p>' + esc(e.significance || e.hook || "") + '</p>' +
-        '<div class="hc-metrics"><span><b>' + e._hub + '</b>总枢纽</span><span><b>' + e._out + '</b>撬动后世</span><span><b>' + e._in + '</b>承前启后</span></div></div>';
+        '<div class="hc-metrics"><span><b>' + e._hub + '</b>总枢纽</span><span><b>' + e._out + '</b>撬动后世</span><span><b>' + e._in + '</b>前因</span></div></div>';
     });
     byId("cs-hub-grid").innerHTML = h || '<div class="cs-dr-empty">该朝代暂无因果连线</div>';
     $$("[data-hub]", byId("cs-hub-grid")).forEach(function (c) {
@@ -712,12 +722,19 @@
     });
   }
   searchInput.addEventListener("input", function () { doSearch(searchInput.value); });
+  searchInput.addEventListener("keydown", function (ev) {
+    if (ev.key === "Enter") {
+      var first = $("[data-sr]", searchRes);
+      if (first) { ev.preventDefault(); first.click(); }
+    }
+  });
   document.addEventListener("click", function (ev) {
     if (!ev.target.closest(".search-box")) searchRes.classList.add("hidden");
   });
 
   /* ---------- 视图切换与快捷键 ---------- */
   function switchMode(m) {
+    state.mode = m;
     ["map", "hub"].forEach(function (x) { byId("mode-" + x).classList.toggle("hidden", x !== m); });
     $$(".res-tabs .tab[data-mode]").forEach(function (t) { t.classList.toggle("active", t.getAttribute("data-mode") === m); });
     if (m === "hub") renderHub();
