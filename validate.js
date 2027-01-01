@@ -116,7 +116,8 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
   if (!W || !W.people) { err("WORKS_DATA 未加载"); return; }
   var figs = {};
   D.figures.forEach(function (f) { figs[f.id] = f; });
-  var wp = 0, wn = 0, wnone = 0;
+  var wp = 0, wn = 0, wnone = 0, wrw = 0;
+  var ED = ctx.window.ERA_DATA || { packs: {} };
   Object.keys(W.people).forEach(function (pid) {
     var f = figs[pid];
     if (!f) { err("作品数据人物 id 不存在：" + pid); return; }
@@ -130,9 +131,16 @@ var PHYS = D.phys || { rivers: [], mountains: [] };
       if (w.t && !/^《.*》$/.test(w.t)) err("作品名须带书名号：" + pid + "[" + i + "] " + w.t);
       if (w.s != null && (w.s < 0 || w.s >= f.steps.length)) err("作品站点越界：" + pid + "[" + i + "] s=" + w.s);
       if (w.s != null && w.y != null && Math.abs(f.steps[w.s].y - w.y) > 2) warn("作品显式站点与年份相距较远：" + pid + "[" + i + "] " + w.t);
+      if (w.rw) {
+        var seg = String(w.rw).split("|"), rk = seg[0], rt = seg.slice(1).join("|");
+        var rp = ED.packs[rk];
+        if (!rp) err("作品全文引用朝代不存在：" + pid + " " + w.t + " -> " + w.rw);
+        else if (!(rp.works || []).some(function (x) { return x.title === rt; })) err("作品全文引用名篇不存在：" + pid + " " + w.t + " -> " + w.rw);
+        else wrw++;
+      }
     });
   });
-  ctx.WORK_TOTAL = { people: wp, works: wn, none: wnone };
+  ctx.WORK_TOTAL = { people: wp, works: wn, none: wnone, rw: wrw };
 })();
 
 /* 全史事件、年号、朝代、因果与人物主表护栏 */
@@ -141,7 +149,7 @@ require(path.join(DIR, "tools", "validate-atlas.js"))(ctx, errs, warns);
 console.log("== 人物行迹数据校验 ==");
 console.log("人物：" + D.figures.length + " · 站点：" + totalSteps +
   " · 精编：" + deepCount + " 人 / " + deepSteps + " 站（A 级逐站明载 " + gradeA + " 站 / B 级本传编年 " + gradeB + " 站）");
-if (ctx.WORK_TOTAL) console.log("人物作品：" + ctx.WORK_TOTAL.people + " 人 / " + ctx.WORK_TOTAL.works + " 部（另有无著述说明 " + ctx.WORK_TOTAL.none + " 人）");
+if (ctx.WORK_TOTAL) console.log("人物作品：" + ctx.WORK_TOTAL.people + " 人 / " + ctx.WORK_TOTAL.works + " 部（另有无著述说明 " + ctx.WORK_TOTAL.none + " 人 · 可读传世名篇全文 " + ctx.WORK_TOTAL.rw + " 部）");
 console.log("用今城市：" + Object.keys(cityUse).length + " · 河流：" + (PHYS.rivers || []).length + " · 名山：" + (PHYS.mountains || []).length);
 if (ERAS && ERAS.packs) {
   var ev = 0;

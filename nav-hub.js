@@ -109,6 +109,11 @@
         if (window.JourneyApp.openWork) window.JourneyApp.openWork(wi, true);
         return true;
       }
+      if (t === "read" && PAGE_KEY === "index" && window.HistoryApp && window.HistoryApp.openReader) {
+        // ?go=read:<朝代key>|<传世名篇标题> —— 直接打开传世名篇全文阅读器
+        var rseg = v.split("|");
+        return window.HistoryApp.openReader(rseg[0], rseg.slice(1).join("|"));
+      }
       if (t === "slice" && PAGE_KEY === "journey" && window.JourneyAlt) {
         var yi = window.JourneyAlt.years.indexOf(parseInt(v, 10));
         if (yi < 0) return false;
@@ -235,11 +240,12 @@
         if (!w || !w.t || w.none) return; // 无著述说明不建作品搜索条目
         WORK_N++;
         ITEMS.push({
-          kind: "作品", badge: "✍", title: w.t,
-          desc: (who ? who.name + " · " : "") + (w.k || "") + (w.yr ? " · " + w.yr : ""),
+          kind: "作品", badge: w.rw ? "📖" : "✍", title: w.t,
+          desc: (who ? who.name + " · " : "") + (w.k || "") + (w.yr ? " · " + w.yr : "") + (w.rw ? " · 可读全文" : ""),
           extra: w.d || "",
           year: w.y != null ? w.y : undefined,
-          url: "journey.html?go=work:" + encodeURIComponent(pid) + ":" + i,
+          url: w.rw ? ("index.html?go=" + encodeURIComponent("read:" + w.rw))
+                    : ("journey.html?go=work:" + encodeURIComponent(pid) + ":" + i),
           text: (w.t + " " + (who ? who.name + " " + who.title : "") + " " + (w.k || "") + " " + (w.yr || "") + " " + (w.d || "")).toLowerCase()
         });
       });

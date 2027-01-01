@@ -905,3 +905,13 @@ main { padding: 22px 28px 40px; max-width: 1600px; margin: 0 auto; }
 .pp-works-hint { margin-top: 7px; font-size: 10.5px; color: var(--text-dim); letter-spacing: .3px; }
 .pp-work.is-none { border-style: dashed; background: transparent; }
 .pp-work.is-none b { font-family: inherit; font-size: 12px; letter-spacing: .3px; color: var(--text-dim); font-weight: 400; }
+
+/* ---------- 人物档案作品 · 读传世名篇全文 ---------- */
+.pp-work-i { display: inline-flex; align-items: stretch; }
+.pp-work-i .pp-work { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.pp-work-read { display: inline-flex; align-items: center; padding: 0 7px; border: 1px solid rgba(212,175,95,.5); border-left: none; border-radius: 0 8px 8px 0; background: rgba(212,175,95,.12); color: var(--gold-soft); font-size: 12px; text-decoration: none; transition: background .18s; }
+.pp-work-read:hover { background: rgba(212,175,95,.28); }
+body.light .pp-work-read { color: #8a5b12; }
+.rd-author-link { margin-left: 8px; font-size: 11px; letter-spacing: .5px; color: var(--gold-soft); border-bottom: 1px dashed rgba(212,175,95,.55); text-decoration: none; }
+.rd-author-link:hover { color: var(--gold); border-bottom-style: solid; }
+body.light .rd-author-link { color: #8a5b12; }

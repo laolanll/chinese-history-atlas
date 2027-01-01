@@ -75,6 +75,7 @@ function tailScript(page) {
       "  out.push('IDIOM=' + (idiom?idiom.querySelector('.si-name').textContent:'-'));",
       "  if(idiom){idiom.click(); var it=document.getElementById('drawer-content').querySelector('.dw-title');",
       "    out.push('IDIOM_OPEN=' + (it && it.textContent==='董卓入京' ? 'OK' : 'FAIL'));}",
+      "  if(window.HistoryApp && window.HistoryApp.openReader){ var rok=window.HistoryApp.openReader('minguo','沁园春·雪'); var rt=document.querySelector('.rd-title'); out.push('READER_OPEN=' + (rok && rt && rt.textContent==='沁园春·雪' ? 'OK' : 'FAIL')); }",
       "  if(window.NavHub){ window.NavHub.open('李白'); out.push('HUB_LI=' + document.querySelectorAll('#nh-list .nh-item').length); window.NavHub.close(); }",
       "})();"
     ].join("\n"),
@@ -85,6 +86,7 @@ function tailScript(page) {
       "})();",
       "(function(){var A=window.JourneyApp; if(!A) return; A.select('libai');",
       "  var c=document.querySelectorAll('#jr-works-list .jr-work-chip'); out.push('WORKS_CHIPS=' + c.length);",
+      "  out.push('WORKS_READ=' + document.querySelectorAll('#jr-works-list .jr-work-read').length);",
       "  if(c[1]){ c[1].click(); out.push('WORK_OPEN=' + ((document.querySelector('.jr-work-head b')||{}).textContent==='《将进酒》' ? 'OK' : 'FAIL')); }",
       "  A.select('x'); })();"
     ].join("\n"),
@@ -179,6 +181,7 @@ function runPage(browser, page) {
     if (Number(kv.FIGS) < 100) reasons.push("人物数异常: " + kv.FIGS);
     if (Number(kv.SELECT_ERRS) > 0) reasons.push("人物切换异常: " + kv.SELECT_ERRS);
     if (Number(kv.WORKS_CHIPS) <= 0) reasons.push("作品 chips 未渲染: " + kv.WORKS_CHIPS);
+    if (Number(kv.WORKS_READ) <= 0) reasons.push("作品全文链接未渲染: " + kv.WORKS_READ);
     if (kv.WORK_OPEN !== "OK") reasons.push("作品卡未展开: " + kv.WORK_OPEN);
     if ((kv.DASH_FIRST || "-") === (kv.DASH_LAST || "")) reasons.push("行迹未推进: " + kv.DASH_FIRST);
     if ((kv.STATES || "").split(",").length < 2) reasons.push("动画状态未切换: " + kv.STATES);
@@ -201,6 +204,7 @@ function runPage(browser, page) {
   if (kv.IDIOM !== undefined && kv.IDIOM !== "引狼入室") reasons.push("成语搜索失败: 引狼入室");
   if (kv.IDIOM_OPEN !== undefined && kv.IDIOM_OPEN !== "OK") reasons.push("成语搜索未定位事件: 引狼入室");
   if (kv.HUB_LI !== undefined && Number(kv.HUB_LI) <= 0) reasons.push("命令面板搜索失败: 李白");
+  if (kv.READER_OPEN !== undefined && kv.READER_OPEN !== "OK") reasons.push("作品全文阅读器未打开: " + kv.READER_OPEN);
   return {
     ok: reasons.length === 0,
     detail: reasons.length ? reasons.join(" | ") + "\n      [probe] " + raw.replace(/\n/g, " / ").slice(0, 400)

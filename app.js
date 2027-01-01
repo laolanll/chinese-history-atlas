@@ -835,6 +835,37 @@
 
   var currentWork = null;
 
+  /* 传世名篇作者 → 行迹人物 id（含若干异名） */
+  var READER_AUTHOR_ID = {
+    "王守仁": "wangyangming", "郑燮": "zhengbanqiao", "刘邦": "liubang", "汉高祖": "liubang",
+    "隋炀帝": "yangsuiyang", "乾隆帝": "qianlong", "元世祖": "hubilie", "孔子及其弟子": "kongzi"
+  };
+  function readerPersonId(name) {
+    if (!name) return "";
+    var P = (window.NAV_INDEX && window.NAV_INDEX.people) || [];
+    var hit = P.filter(function (x) { return x.name === name; })[0];
+    return hit ? hit.id : (READER_AUTHOR_ID[name] || "");
+  }
+  function readerAuthorHTML(name) {
+    var aid = readerPersonId(name);
+    return '— ' + esc(name) + ' —' + (aid
+      ? '<a class="rd-author-link" href="journey.html?go=person:' + encodeURIComponent(aid) + '" title="看' + esc(name) + '一生行迹">看一生行迹 ↗</a>'
+      : "");
+  }
+  // 打开某朝某篇传世名篇的全文阅读器（供作品「读全文」与 ?go=read: 深链调用）
+  function openReader(eraKey, title) {
+    var pack = ERA_DATA.packs[eraKey];
+    if (!pack) return false;
+    var hit = (pack.works || []).filter(function (w) { return w.title === title; })[0];
+    if (!hit) return false;
+    if (currentEra !== eraKey) applyEra(eraKey);
+    cultureActive = "文化";
+    workGenre = "全部";
+    switchView("culture");
+    openWork(title);
+    return true;
+  }
+
   function openWork(title) {
     var w = works.filter(function (x) { return x.title === title; })[0];
     if (!w) return;
@@ -859,7 +890,7 @@
       '<div class="reader-scroll"><article class="reader-paper">' +
       '<div class="rd-kicker">' + esc(w.genre) + ' · ' + esc(w.kind) + ' · ' + yearLabel(w.year) + ' 年</div>' +
       '<h2 class="rd-title">' + esc(w.title) + '</h2>' +
-      '<div class="rd-author">— ' + esc(w.author) + ' —</div>' +
+      '<div class="rd-author">' + readerAuthorHTML(w.author) + '</div>' +
       '<div class="rd-divider"><i>✦</i></div>' +
       '<div class="rd-content" id="reader-content">' + paras + '</div>' +
       '<div class="rd-note"><b>小注</b>' + esc(w.note) + '</div>' +
@@ -968,12 +999,18 @@
     var wList = (wPid && window.WORKS_DATA && window.WORKS_DATA.people && window.WORKS_DATA.people[wPid]) || [];
     if (wList.length) {
       var wReal = wList.filter(function (w) { return !w.none; }).length;
+      var wFull = wList.filter(function (w) { return w.rw; }).length;
       html += '<div class="pp-section"><h4>' + (wReal ? '代表作品（' + wReal + '）' : '著述') + '</h4><div class="pp-works">' +
         wList.map(function (w, i) {
-          return '<a class="pp-work' + (w.none ? ' is-none' : '') + '" href="journey.html?go=work:' + encodeURIComponent(wPid) + ':' + i + '" title="' + esc((w.none ? "" : w.k + (w.yr ? " · " + w.yr : "") + " · ") + w.d) + '">' +
+          var chip = '<a class="pp-work' + (w.none ? ' is-none' : '') + '" href="journey.html?go=work:' + encodeURIComponent(wPid) + ':' + i + '" title="' + esc((w.none ? "" : w.k + (w.yr ? " · " + w.yr : "") + " · ") + w.d) + '">' +
             '<b>' + esc(w.t) + '</b><small>' + esc(w.none ? w.d.slice(0, 16) + '…' : w.k + (w.yr ? ' · ' + w.yr : '')) + '</small></a>';
+          if (w.rw) {
+            chip = '<span class="pp-work-i">' + chip +
+              '<a class="pp-work-read" href="index.html?go=' + encodeURIComponent('read:' + w.rw) + '" data-read="' + esc(w.rw) + '" title="📖 读传世名篇全文">📖</a></span>';
+          }
+          return chip;
         }).join("") +
-        '</div><div class="pp-works-hint">' + (wReal ? '✍ 点作品 → 去人物行迹页，定位到写成它的那一站' : '此人物无个人著述传世，点开看史传所记') + '</div></div>';
+        '</div><div class="pp-works-hint">' + (wReal ? '✍ 点作品 → 行迹页定位写成它的那一站' + (wFull ? ' · 📖 直接读传世名篇全文（' + wFull + ' 部）' : '') : '此人物无个人著述传世，点开看史传所记') + '</div></div>';
     }
     if (p && p.relations && p.relations.length) html += '<div class="pp-section"><h4>人物关系</h4><p>' + esc(p.relations.join(" · ")) + '</p></div>';
     html += '<div class="pp-section"><h4>参与事件（' + joined.length + '）</h4>';
@@ -984,6 +1021,15 @@
     box.innerHTML = html;
     box.querySelectorAll(".pp-event").forEach(function (el) {
       el.addEventListener("click", function () { openEvent(el.getAttribute("data-event")); });
+    });
+    box.querySelectorAll(".pp-work-read").forEach(function (el) {
+      el.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        var seg = String(el.getAttribute("data-read") || "").split("|");
+        if (seg[0] && openReader(seg[0], seg.slice(1).join("|"))) return;
+        location.href = el.getAttribute("href");
+      });
     });
   }
 
@@ -1066,7 +1112,7 @@
   // 先建立对外接口对象（applyEra 需同步数据引用给 self-test / 搜索）
   var API = {
     events: [], people: [], domains: [], works: [], REGIMES: [], currentEra: "sanguo",
-    openWork: openWork, openEvent: openEvent, showPerson: showPerson,
+    openWork: openWork, openReader: openReader, openEvent: openEvent, showPerson: showPerson,
     switchView: switchView, applyEra: applyEra, renderHome: renderHome, eraMeta: eraMeta,
     byId: byId, esc: esc, yearLabel: yearLabel, regimeInfo: regimeInfo,
     shuffle: function (a) {

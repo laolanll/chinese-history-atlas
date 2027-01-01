@@ -67,6 +67,9 @@
     }
     return best;
   }
+  function readerUrl(w) {
+    return "index.html?go=" + encodeURIComponent("read:" + w.rw);
+  }
   function renderWorks(fig) {
     var box = byId("jr-works"), list = byId("jr-works-list"), card = byId("jr-work-card");
     if (!box) return;
@@ -77,9 +80,14 @@
     if (!ws.length) return;
     list.innerHTML = ws.map(function (w, i) {
       var si = workStation(fig, w);
-      var tip = (w.none ? "无个人著述传世 · 事迹见史传本传" : w.k + (w.yr ? " · " + w.yr : "")) + (si >= 0 ? " · 对应行迹第 " + (si + 1) + " 站" : "");
-      return '<button class="jr-work-chip' + (w.none ? " is-none" : "") + '" data-work="' + i + '" title="' + esc(tip) + '">' +
+      var tip = (w.none ? "无个人著述传世 · 事迹见史传本传" : w.k + (w.yr ? " · " + w.yr : "")) + (si >= 0 ? " · 对应行迹第 " + (si + 1) + " 站" : "") + (w.rw ? " · 📖 可读传世名篇全文" : "");
+      var chip = '<button class="jr-work-chip' + (w.none ? " is-none" : "") + '" data-work="' + i + '" title="' + esc(tip) + '">' +
         "<b>" + esc(w.t) + "</b><small>" + esc(w.k) + "</small></button>";
+      if (w.rw) {
+        chip = '<span class="jr-work-i">' + chip +
+          '<a class="jr-work-read" href="' + readerUrl(w) + '" title="📖 读《' + esc(w.t.replace(/^《|》$/g, "")) + '》传世名篇全文"><i>📖</i>全文</a></span>';
+      }
+      return chip;
     }).join("");
     $$("[data-work]", list).forEach(function (el) {
       el.addEventListener("click", function () { openWork(parseInt(el.getAttribute("data-work"), 10), true); });
@@ -103,7 +111,9 @@
         "<em>" + esc(w.k) + (w.yr ? " · " + esc(w.yr) : "") + "</em>" +
         '<button class="jr-work-close" title="收起">×</button></div>' +
         '<p class="jr-work-desc">' + esc(w.d) + "</p>" +
-        '<div class="jr-work-link">' + (si >= 0
+        '<div class="jr-work-link">' +
+        (w.rw ? '<a class="jr-work-full" href="' + readerUrl(w) + '" title="打开传世名篇全文阅读器">📖 读传世名篇 · 全文 →</a>' : "") +
+        (si >= 0
           ? '<button class="jr-work-go" data-go-step="' + si + '">◈ 定位到第 ' + (si + 1) + " 站 · " + esc(fig.steps[si].title) + "（" + esc(yearShort(fig.steps[si].y)) + "）</button>"
           : '<button class="jr-work-go" data-go-step="-1">◈ 看 ' + esc(fig.name) + " 一生行迹</button>") + "</div>";
       card.querySelector(".jr-work-close").addEventListener("click", function () {

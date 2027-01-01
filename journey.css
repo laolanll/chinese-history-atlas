@@ -639,3 +639,14 @@ body.light .jr-work-go, body.light .jr-now-work { color: #8a5b12; }
 .jr-work-chip.is-none { border-style: dashed; background: transparent; }
 .jr-work-chip.is-none b { font-family: inherit; font-size: 12px; letter-spacing: .3px; color: var(--text-dim); font-weight: 400; }
 .jr-work-chip.is-none.active { border-color: var(--gold); background: rgba(212,175,95,.08); }
+
+/* ---------- 作品 → 传世名篇全文 ---------- */
+.jr-work-i { display: inline-flex; align-items: stretch; }
+.jr-work-i .jr-work-chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.jr-work-read { display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; border: 1px solid rgba(212,175,95,.5); border-left: none; border-radius: 0 8px 8px 0; background: rgba(212,175,95,.12); color: var(--gold-soft); font-size: 10.5px; letter-spacing: .5px; text-decoration: none; transition: background .18s; }
+.jr-work-read i { font-style: normal; font-size: 10px; }
+.jr-work-read:hover { background: rgba(212,175,95,.28); }
+.jr-work-link { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.jr-work-full { display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--gold); background: rgba(212,175,95,.18); color: var(--gold-soft); border-radius: 6px; padding: 6px 12px; font-size: 11.5px; letter-spacing: .5px; text-decoration: none; }
+.jr-work-full:hover { background: rgba(212,175,95,.3); }
+body.light .jr-work-full, body.light .jr-work-read { color: #8a5b12; }
